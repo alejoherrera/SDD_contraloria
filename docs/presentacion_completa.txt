@@ -54,9 +54,48 @@ LO QUE HACE FALTA:
    delega.
 
 
+[Slide #/3 · SDD EN UNA FRASE · DESEMPACADO]
+"Una especificación verificable que colapse la varianza."
+Tres conceptos:
+
+① ESPECIFICACIÓN
+   No es un prompt suelto. Es una estructura de qué debe
+   cumplir el resultado: tesis, criterios, normas, prueba.
+   Análogo a los planos de un puente, no a la conversación
+   con el arquitecto.
+
+② VERIFICABLE
+   No verificable: "que esté bien fundamentado."
+   Verificable: "incluye cita expresa del Art. 1045 CC."
+   Cada criterio se puede marcar ✓ o ✗. Falsable.
+
+③ COLAPSAR LA VARIANZA
+   Hay dos tipos:
+   - MUESTRAL (palabras) — la atacan T, top-p, top-k.
+   - ESTRUCTURAL (qué se incluye, qué normas, qué orden)
+     — solo la ataca la spec.
+   Bajar T no arregla la varianza estructural.
+
+TABLA PROMPT-DRIVEN vs SPEC-DRIVEN:
+
+                       PROMPT-DRIVEN          SPEC-DRIVEN
+                       (pedir y rezar)        (SDD)
+Qué le doy al modelo   Una instrucción        Una estructura
+                                              verificable
+Quién decide contenido El modelo              El humano
+Qué hace el modelo     Improvisa              Ejecuta la spec
+Cómo verifico          Releo todo             Marco CA por CA
+¿Reproducible?         No                     Sí, en estructura
+
+CIERRE:
+"SDD no hace que el LLM piense mejor. Hace que USTED piense
+mejor antes de hablarle. La calidad se gana en los pasos 1
+y 2 — los humanos —, no en el paso 3 donde la IA redacta."
+
+
 --- BLOQUE 2 · TÉCNICA · POR QUÉ EL LLM NO ES BASE DE DATOS
 
-[Slide #/3 · EL LLM ES MÁQUINA DE PROBABILIDAD]
+[Slide #/4 · EL LLM ES MÁQUINA DE PROBABILIDAD]
 No "sabe" cosas ni busca en una BD. Aprende una distribución
 de probabilidad sobre el siguiente token y la muestrea, token
 a token.
@@ -71,7 +110,7 @@ Ejemplo: Prompt "El plazo de prescripción es"
 - ... cola larga
 
 
-[Slide #/4 · TEMPERATURE · EL TERMOSTATO]
+[Slide #/5 · TEMPERATURE · EL TERMOSTATO]
 Antes de muestrear, las puntuaciones se dividen entre T:
     p_i = softmax(z_i / T)
 
@@ -90,7 +129,7 @@ Para productos institucionales firmados: T ≈ 0.2 a 0.4.
 OJO: bajar T no elimina alucinaciones. Solo reduce varianza.
 
 
-[Slide #/5 · TOP-K Y TOP-P · TEORÍA]
+[Slide #/6 · TOP-K Y TOP-P · TEORÍA]
 TOP-K filtra por CANTIDAD: conserva los k tokens más
 probables.
 TOP-P filtra por MASA ACUMULADA: conserva el conjunto mínimo
@@ -99,7 +138,7 @@ cuya probabilidad acumulada >= p.
 Receta conservadora: T=0.2 · top-p=0.3 · top-k=20.
 
 
-[Slide #/6 · INTERACTIVO · TOP-K Y TOP-P]
+[Slide #/7 · INTERACTIVO · TOP-K Y TOP-P]
 Sliders en pantalla. 12 tokens del prompt "La contratación
 administrativa requiere..." Los tokens se ponen verde/gris
 según valor de p y k.
@@ -111,7 +150,7 @@ Cosas para mostrar:
 - p=0.05 · k=12 -> 1 solo. Determinismo.
 
 
-[Slide #/7 · EL AJUSTE TÉCNICO NO BASTA]
+[Slide #/8 · EL AJUSTE TÉCNICO NO BASTA]
 Aun con T=0.2 y top-p=0.2:
 - Alucina normativa, artículos, jurisprudencia que no
   existen.
@@ -125,7 +164,7 @@ verificables. Eso es SDD.
 
 --- BLOQUE 3 · DEMO EN VIVO · ALEATORIEDAD DEL API ---------
 
-[Slide #/8 · DEMO INTRO]
+[Slide #/9 · DEMO INTRO]
 Mismo prompt, 6 corridas:
 - 3 a T baja (precisión)
 - 3 a T alta (creativa)
@@ -138,7 +177,7 @@ irregularidad, riesgo y recomendación."
 Se necesita una API key de aistudio.google.com (gratis).
 
 
-[Slide #/9 · DEMO CONSOLA]
+[Slide #/10 · DEMO CONSOLA]
 Pegar API key. Probar combinaciones de la sección 8 del
 archivo notas_charla_muestreo.txt:
 
@@ -155,7 +194,7 @@ archivo notas_charla_muestreo.txt:
 
 --- BLOQUE 4 · METODOLOGÍA SDD ----------------------------
 
-[Slide #/10 · DE CÓDIGO A PRODUCTOS]
+[Slide #/11 · DE CÓDIGO A PRODUCTOS]
 Los ingenieros, antes de programar, ESPECIFICAN.
 - Una resolución es un artefacto con requisitos.
 - Un informe de auditoría tiene entradas, lógica, salida.
@@ -166,7 +205,7 @@ LA APUESTA: misma disciplina aplicada a productos
 institucionales que se firman.
 
 
-[Slide #/11 · QUÉ ES SDD]
+[Slide #/12 · QUÉ ES SDD]
 SIN SDD: "Gemini, redactame el oficio."
 - Improvisa estructura, mezcla correcto con alucinado, no se
   puede verificar criterio por criterio, próxima corrida
@@ -179,7 +218,7 @@ CON SDD: "Antes de redactar, definí qué debe cumplir."
 SDD no mejora la calidad mágicamente — la hace VERIFICABLE.
 
 
-[Slide #/12 · LOS 4 PASOS]
+[Slide #/13 · LOS 4 PASOS]
 1. TESIS · qué se afirma, qué pregunta se responde
 2. CRITERIOS DE ACEPTACIÓN · 5-8 condiciones verificables
 3. BORRADOR · texto con etiquetas [CA-XX]
@@ -190,7 +229,7 @@ Paso 3: el LLM.
 Paso 4: humano (eventualmente con apoyo del LLM).
 
 
-[Slide #/13 · PASO 1 · TESIS Y PREGUNTA]
+[Slide #/14 · PASO 1 · TESIS Y PREGUNTA]
 Sin tesis explícita, el resto se construye sobre arena.
 
 LEGAL · contestación de demanda:
@@ -204,7 +243,7 @@ de licitación en el sistema oficial, vulnerando los
 principios de transparencia y libre concurrencia."
 
 
-[Slide #/14 · PASO 2 · CRITERIOS DE ACEPTACIÓN]
+[Slide #/15 · PASO 2 · CRITERIOS DE ACEPTACIÓN]
 Entre 5 y 8 condiciones verificables, no opiniones.
 
 LEGAL:
@@ -223,7 +262,7 @@ CA-03 · Se cuantifica el monto de la contratación afectada.
 CA-04 · Se propone una recomendación ejecutable y medible.
 
 
-[Slide #/15 · PASO 3 BORRADOR + PASO 4 QA]
+[Slide #/16 · PASO 3 BORRADOR + PASO 4 QA]
 PASO 3 · El LLM redacta y ETIQUETA cada párrafo:
   "[CA-01] La actora proporcionó voluntariamente sus
    credenciales personales al llamante, lo que configura
@@ -244,7 +283,7 @@ CA-04  ✗  —    <- pendiente, no firma todavía
 
 --- BLOQUE 5 · EJEMPLO PRÁCTICO COMPLETO -------------------
 
-[Slide #/16 · EJEMPLO · CONTEXTO DEMANDA]
+[Slide #/17 · EJEMPLO · CONTEXTO DEMANDA]
 Sin API, sin código. Copiar y pegar en gemini.google.com.
 
 CASO (anonimizado):
@@ -267,7 +306,7 @@ Somos abogados del banco. Vamos a usar SDD para preparar
 la contestación.
 
 
-[Slide #/17 · PASO 1 · PROMPT PARA SPEC]
+[Slide #/18 · PASO 1 · PROMPT PARA SPEC]
 [PROMPT - copiar a gemini.google.com]
 
 Soy abogado del demandado. Voy a contestar una demanda
@@ -305,7 +344,7 @@ Resultado: JSON con 2-3 opciones que USTED evalúa
 (ej: culpa exclusiva, cumplimiento debido, hecho de tercero).
 
 
-[Slide #/18 · PASO 2 · DECISIÓN HUMANA]
+[Slide #/19 · PASO 2 · DECISIÓN HUMANA]
 Las 3 opciones típicas que devuelve Gemini para este caso:
 
 (A) CULPA EXCLUSIVA DE LA VÍCTIMA
@@ -331,7 +370,7 @@ La decisión es profesional, humana, NO delegable. El LLM
 solo prepara opciones — el abogado firma.
 
 
-[Slide #/19 · PASO 3 · PROMPT DE REDACCIÓN]
+[Slide #/20 · PASO 3 · PROMPT DE REDACCIÓN]
 [PROMPT - mismo chat, siguiente mensaje]
 
 Ya completé el JSON con mi decision_estrategica. Aquí va:
@@ -363,7 +402,7 @@ etiquetas dan TRAZABILIDAD: ves qué párrafo responde a qué
 CA.
 
 
-[Slide #/20 · PASO 4 · QA]
+[Slide #/21 · PASO 4 · QA]
 [PROMPT - último mensaje]
 
 Paso 4: revisá tu propio borrador. Para cada CA del JSON
@@ -391,7 +430,7 @@ completo. Con SDD, leés una tabla de 5 filas.
 
 --- BLOQUE 6 · BUENAS PRÁCTICAS ----------------------------
 
-[Slide #/21 · CONFIDENCIALIDAD]
+[Slide #/22 · CONFIDENCIALIDAD]
 NO SUBA A UN LLM EXTERNO:
 - Nombres reales de funcionarios bajo investigación.
 - Cédulas, números de cuenta, montos identificables.
@@ -409,7 +448,7 @@ organización, tampoco debería ir a un LLM externo sin
 anonimizar.
 
 
-[Slide #/22 · AUDITABILIDAD]
+[Slide #/23 · AUDITABILIDAD]
 Si firma un producto construido con apoyo de IA, debe poder
 reconstruir CÓMO se construyó.
 
@@ -423,7 +462,7 @@ CARPETA JUNTO AL EXPEDIENTE:
 5 archivos. 2 minutos. Defensa absoluta si lo cuestionan.
 
 
-[Slide #/23 · VERIFICACIÓN HUMANA]
+[Slide #/24 · VERIFICACIÓN HUMANA]
 EL LLM NUNCA FIRMA.
 - Revisar manualmente cada cita normativa.
 - Verificar números de artículo y referencias.
@@ -440,7 +479,7 @@ MODOS TÍPICOS DE FALLA:
 
 --- BLOQUE 7 · CIERRE -------------------------------------
 
-[Slide #/24 · CIERRE]
+[Slide #/25 · CIERRE]
 LO QUE SE LLEVA:
 - Metodología transversal: resoluciones, criterios,
   informes, oficios.
@@ -462,7 +501,7 @@ AUDITABILIDAD. La calidad sigue saliendo del criterio
 profesional.
 
 
-[Slide #/25 · RECURSOS Y LINKS]
+[Slide #/26 · RECURSOS Y LINKS]
 SDD APLICADO A DERECHO:
 - App web (no requiere instalar):
   github.com/alejoherrera/SDD_LEGAL_app

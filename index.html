@@ -238,6 +238,51 @@
   </div>
 </section>
 
+<!-- 3b. SDD EN UNA FRASE · DESEMPACADO -->
+<section>
+  <span class="tag">SDD · EN UNA FRASE</span>
+  <h2>"Una especificación verificable que colapse la varianza"</h2>
+  <p class="small muted">Tres conceptos cargados. Conviene desempacarlos antes de seguir.</p>
+
+  <div class="three" style="margin-top:8px;">
+    <div class="box">
+      <h3>① Especificación</h3>
+      <p class="small">No es un <b>prompt</b> ("redactame X"). Es una <b>estructura</b> de qué debe cumplir X: tesis, criterios, normas, prueba.</p>
+      <p class="small muted">Análogo a los planos de un puente, no a la conversación con el arquitecto.</p>
+    </div>
+    <div class="box">
+      <h3>② Verificable</h3>
+      <p class="small"><b>No verificable:</b> "que esté bien fundamentado."</p>
+      <p class="small"><b>Verificable:</b> "incluye cita expresa del Art. 1045 CC."</p>
+      <p class="small muted">Cada criterio se puede marcar ✓ o ✗. Falsable.</p>
+    </div>
+    <div class="box purple">
+      <h3>③ Colapsar la varianza</h3>
+      <p class="small"><b>Muestral</b> (palabras): la atacan T, top-p, top-k.</p>
+      <p class="small"><b>Estructural</b> (qué se incluye, qué normas, qué orden): solo la ataca <b>la spec</b>.</p>
+      <p class="small muted">Bajar T no arregla varianza estructural.</p>
+    </div>
+  </div>
+
+  <div class="box ghost" style="margin-top:10px;">
+    <h3>Prompt-driven vs Spec-driven</h3>
+    <table style="font-size:0.72em; margin-top:4px;">
+      <thead>
+        <tr><th></th><th>Prompt-driven (pedir y rezar)</th><th>Spec-driven (SDD)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Qué le doy al modelo</b></td><td>Una instrucción</td><td>Una estructura verificable</td></tr>
+        <tr><td><b>Quién decide el contenido</b></td><td>El modelo</td><td>El humano</td></tr>
+        <tr><td><b>Qué hace el modelo</b></td><td>Improvisa</td><td>Ejecuta la spec</td></tr>
+        <tr><td><b>Cómo verifico el resultado</b></td><td>Releo el texto entero</td><td>Marco CA por CA en una tabla</td></tr>
+        <tr><td><b>¿Es reproducible?</b></td><td>No</td><td>Sí, en estructura</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="small muted" style="text-align:center; margin-top:10px;"><b>SDD no hace que el LLM piense mejor.</b> Hace que <b>usted piense mejor antes de hablarle</b>. La calidad se gana en los pasos 1 y 2 — los humanos —, no en el paso 3 donde la IA redacta.</p>
+</section>
+
 <!-- ============================================================
      BLOQUE 2 - TÉCNICA · POR QUÉ EL LLM NO ES UNA BASE DE DATOS
      ============================================================ -->
