@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aplicando los secretos de los ingenieros de software para exprimir la IA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css">
+<style>
+  :root { --accent:#0b76c4; --accent2:#6a2acb; --ink:#1a2b4a; --soft:#f3f7fb; --ok:#1a7f3c; --warn:#c2830a; --bad:#b3261e; --muted:#5a6b7f; }
+  .reveal { font-family: 'Segoe UI', Arial, sans-serif; color: var(--ink); background: linear-gradient(135deg,#ffffff 0%,#eef4fb 100%); }
+  .reveal h1, .reveal h2, .reveal h3 { font-weight: 800; text-transform: none; letter-spacing: -0.01em; color: var(--ink); }
+  .reveal h1 { font-size: 2.4em; }
+  .reveal h1 .hl { color: var(--accent); }
+  .reveal h2 { font-size: 1.6em; border-left: 6px solid var(--accent); padding-left: 14px; }
+  .reveal h3 { font-size: 1.15em; color: var(--accent); }
+  .reveal section { text-align: left; }
+  .tag { display:inline-block; background:var(--accent); color:#fff; padding:4px 10px; font-size:0.55em; letter-spacing:2px; margin-bottom: 10px; border-radius:2px; }
+  .tag.purple { background:var(--accent2); }
+  .chip { display:inline-block; background:#e6f0fb; color:var(--accent); padding:3px 10px; border-radius:12px; font-size:0.65em; margin:2px; }
+  .chip.purple { background:#efe6fb; color:var(--accent2); }
+  .box  { background: var(--soft); border-top: 4px solid var(--accent); padding: 16px 20px; border-radius:6px; }
+  .box.purple { border-top-color: var(--accent2); }
+  .box.ghost { background:#fff; border:1px solid #d5dde6; border-top: 4px solid #9ba9b8; }
+  .two  { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  .three{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:18px; }
+  .four { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .big  { font-size: 3.6em; font-weight: 900; color: var(--accent); line-height:1; }
+  .small{ font-size: 0.7em; color:var(--muted); }
+  .muted{ color: var(--muted); }
+  table { width:100%; border-collapse: collapse; font-size: 0.68em; }
+  th { background:var(--ink); color:#fff; text-align:left; padding:10px; }
+  td { border-bottom:1px solid #d5dde6; padding:10px; vertical-align: top; }
+  code { background:#fff; border:1px solid #d5dde6; padding: 1px 6px; border-radius:3px; font-size:0.85em; }
+  pre code { display:block; padding:12px; font-size:0.55em; line-height:1.5; overflow:auto; }
+  .q { font-size: 1.4em; color: var(--accent); font-weight:700; }
+  .flow { display:grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+  .flow .step { background:#fff; border:1px solid #d5dde6; border-top: 4px solid var(--accent); padding: 14px; border-radius: 6px; text-align:center; position: relative; }
+  .flow .step::after { content: ""; position:absolute; right: -14px; top:50%; transform:translateY(-50%); width:0; height:0; border-left: 10px solid var(--accent); border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+  .flow .step:last-child::after { display:none; }
+  .flow .step .n { color: var(--accent); font-weight:900; font-size: 1.4em; }
+  .flow .step.purple { border-top-color: var(--accent2); }
+  .flow .step.purple::after { border-left-color: var(--accent2); }
+  .flow .step.purple .n { color: var(--accent2); }
+  .kpi { text-align:center; padding: 16px 8px; background:#fff; border:1px solid #d5dde6; border-radius:8px; }
+  .kpi .v { font-size: 2em; font-weight: 900; color: var(--accent); line-height:1; }
+  .kpi .l { font-size: 0.65em; color: var(--muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 1px; }
+  .good { color: var(--ok); }
+  .bad  { color: var(--bad); }
+  .warn { color: var(--warn); }
+  ul.clean { list-style: none; padding-left: 0; }
+  ul.clean li { padding: 8px 10px; background:#fff; border-left: 3px solid var(--accent); margin-bottom: 6px; border-radius: 0 4px 4px 0; font-size: 0.85em; }
+  ul.clean li.purple { border-left-color: var(--accent2); }
+  .cite { font-size: 0.55em; color:#667; font-style: italic; }
+
+  /* Prompt box con boton de copia */
+  .prompt-box { position: relative; background: #fff; border: 1px solid #d5dde6; border-radius: 6px; padding: 12px 14px; padding-right: 80px; max-height: 360px; overflow: auto; }
+  .prompt-box pre { margin: 0; padding: 0; background: transparent; border: none; }
+  .prompt-box pre code { display: block; padding: 0; background: transparent; border: none; font-size: 0.62em !important; line-height: 1.5; font-family: 'Consolas', 'Courier New', monospace; white-space: pre-wrap; word-break: break-word; color: var(--ink); }
+  .prompt-box .copy-btn {
+    position: absolute; top: 8px; right: 8px;
+    padding: 5px 12px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 4px;
+    font-size: 0.7em; font-weight: 700;
+    cursor: pointer;
+    opacity: 0.92;
+    transition: opacity 0.15s, background 0.2s, transform 0.1s;
+    display: inline-flex; align-items: center; gap: 5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .prompt-box .copy-btn:hover { opacity: 1; transform: translateY(-1px); }
+  .prompt-box .copy-btn:active { transform: translateY(0); }
+  .prompt-box .copy-btn.copied { background: var(--ok); }
+  .prompt-box .copy-btn::before { content: "⧉"; font-size: 1.1em; line-height: 1; }
+  .prompt-box .copy-btn.copied::before { content: "✓"; }
+
+  /* Demo interactivo top-p y top-k */
+  .pk-demo { background: #fff; border: 1px solid #d5dde6; border-radius: 10px; padding: 14px; }
+  .pk-controls { display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 16px; margin-bottom: 14px; align-items: end; }
+  .pk-control label { display: block; font-weight: 700; font-size: 0.78em; color: var(--ink); margin-bottom: 4px; }
+  .pk-control input[type="range"] { width: 100%; cursor: pointer; }
+  .pk-stats { font-size: 0.85em; color: var(--accent); font-weight: 800; text-align: right; padding-bottom: 4px; }
+  .pk-bars { display: flex; flex-direction: column; gap: 3px; }
+  .pk-bar { display: grid; grid-template-columns: 160px 1fr 60px; align-items: center; gap: 10px; font-size: 0.72em; padding: 2px 0; transition: opacity 0.15s; }
+  .pk-bar .name { font-family: 'Consolas', monospace; color: var(--ink); }
+  .pk-bar .track { background: #eef3f9; border-radius: 3px; height: 16px; overflow: hidden; }
+  .pk-bar .fill { height: 100%; background: var(--accent); transition: background 0.2s, width 0.2s; }
+  .pk-bar .prob { text-align: right; font-weight: 700; color: var(--muted); font-family: 'Consolas', monospace; }
+  .pk-bar.dim { opacity: 0.35; }
+  .pk-bar.dim .fill { background: #9ba9b8; }
+  .pk-bar.alive .fill { background: var(--ok); }
+  .pk-bar.alive .prob { color: var(--ok); }
+  .pk-hint { margin-top: 10px; font-size: 0.75em; color: var(--muted); padding: 8px 10px; background: var(--soft); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0; }
+
+  /* Demo aleatoriedad en vivo */
+  .demo { background:#fff; border:1px solid #d5dde6; border-radius:10px; padding:12px; }
+  .demo .controls { display:grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap:8px; align-items:end; margin-bottom:6px; }
+  .demo label { display:block; font-size:0.65em; font-weight:700; color: var(--ink); margin-bottom: 2px; }
+  .demo input, .demo select, .demo textarea {
+    width: 100%; padding: 5px 7px; border: 1px solid #c7d0dc; border-radius: 4px; font: inherit; font-size: 0.72em; color: var(--ink); background: #fff;
+  }
+  .demo textarea { min-height: 40px; resize: vertical; }
+  .demo .runs { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px; margin-top: 6px; }
+  .demo .run { background: var(--soft); border-left: 3px solid var(--accent); padding: 7px 9px; border-radius: 4px; font-size: 0.65em; min-height: 140px; max-height: 280px; overflow:auto; line-height: 1.35; }
+  .demo .run .h { font-weight:700; color: var(--accent); font-size: 0.85em; margin-bottom:3px; }
+  .demo button.primary { background: var(--accent); color: #fff; border: none; padding: 7px 14px; border-radius: 4px; font-weight: 700; font-size: 0.72em; cursor: pointer; width:100%; }
+  .demo button.primary:disabled { background: #9ba9b8; cursor: not-allowed; }
+  .demo .status { font-size: 0.65em; color: var(--muted); margin-top:4px; }
+  .demo .err { color: var(--bad); font-weight:700; }
+  .demo .ok  { color: var(--ok); font-weight:700; }
+
+
+  /* Taller styles */
+  .workshop { background: #fff; border: 1px solid #d5dde6; border-radius: 10px; padding: 22px; max-width: 920px; margin: 0 auto; }
+  .workshop label { display:block; font-weight:700; color: var(--ink); margin: 10px 0 4px; font-size: 0.8em; }
+  .workshop input[type="text"], .workshop textarea, .workshop select {
+    width: 100%; padding: 8px 10px; border: 1px solid #c7d0dc; border-radius: 4px; font: inherit; font-size: 0.85em; color: var(--ink); background: #fff;
+  }
+  .workshop textarea { min-height: 70px; resize: vertical; }
+  .workshop .hint { font-size: 0.65em; color: var(--muted); margin-top: 2px; }
+  .workshop .row { display:grid; grid-template-columns: 1fr 1fr 2fr 1fr; gap: 8px; align-items: end; margin-bottom: 8px; }
+  .workshop .row label { margin: 0 0 2px; }
+  .workshop .ca-block { background: var(--soft); padding: 10px 12px; border-radius: 6px; margin-bottom: 8px; border-left: 3px solid var(--accent); }
+  .workshop .ca-block label { margin-top: 0; }
+  .workshop .qa-item { display:flex; align-items: flex-start; gap: 10px; padding: 8px 10px; background: #fff; border: 1px solid #e0e6ed; border-radius: 4px; margin-bottom: 6px; font-size: 0.8em; }
+  .workshop .qa-item input { margin-top: 3px; }
+  .workshop .score { display:inline-block; padding: 6px 14px; border-radius: 20px; font-weight: 800; font-size: 0.9em; }
+  .workshop .score.s-red { background: #fde2e0; color: var(--bad); }
+  .workshop .score.s-amber { background: #fbefd6; color: var(--warn); }
+  .workshop .score.s-green { background: #daf1e0; color: var(--ok); }
+  .workshop button.primary { background: var(--accent); color: #fff; border: none; padding: 10px 20px; border-radius: 4px; font-weight: 700; font-size: 0.85em; cursor: pointer; }
+  .workshop button.primary:disabled { background: #9ba9b8; cursor: not-allowed; }
+  .workshop button.ghost { background: #fff; color: var(--accent); border: 1px solid var(--accent); padding: 8px 16px; border-radius: 4px; font-weight: 700; font-size: 0.8em; cursor: pointer; }
+  .workshop .bar { display:flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  .workshop .status { font-size: 0.7em; color: var(--muted); }
+  .workshop .ok { color: var(--ok); font-weight: 700; }
+  .workshop .err { color: var(--bad); font-weight: 700; }
+  .stepnav { display:flex; gap: 6px; margin-bottom: 14px; }
+  .stepnav .s { flex:1; text-align:center; padding: 6px; background: #eef3f9; color: var(--muted); border-radius: 4px; font-size: 0.65em; font-weight: 700; }
+  .stepnav .s.active { background: var(--accent); color: #fff; }
+  .stepnav .s.done { background: #daf1e0; color: var(--ok); }
+
+  /* Persistent header */
+  .classmeta { position: fixed; bottom: 8px; left: 14px; z-index: 9; font-size: 0.55em; color: var(--muted); }
+  .repolink { position: fixed; bottom: 8px; right: 14px; z-index: 9; font-size: 0.55em; color: var(--accent); text-decoration: none; }
+  .repolink:hover { text-decoration: underline; }
+
+  /* Scroll interno en TODAS las filminas si el contenido se pasa */
+  .reveal .slides > section, .reveal .slides > section > section {
+    overflow-y: auto !important;
+    max-height: 100% !important;
+    align-items: flex-start !important;
+  }
+  .reveal .slides > section::-webkit-scrollbar,
+  .reveal .slides > section > section::-webkit-scrollbar { width: 8px; }
+  .reveal .slides > section::-webkit-scrollbar-thumb,
+  .reveal .slides > section > section::-webkit-scrollbar-thumb { background: #c7d0dc; border-radius: 4px; }
+  .reveal h1, .reveal h2, .reveal h3 { word-wrap: break-word; overflow-wrap: break-word; hyphens: auto; }
+
+  /* Slides compactos */
+  .reveal h1 { font-size: 1.7em !important; margin-bottom: 0.2em; line-height: 1.15; }
+  .reveal h2 { font-size: 1.3em !important; margin-bottom: 0.3em; }
+  .reveal h3 { font-size: 1.0em !important; margin-bottom: 0.3em; }
+  .reveal p, .reveal li { font-size: 0.82em; line-height: 1.42; }
+  .reveal ul, .reveal ol { margin: 0.3em 0 0.5em 1.2em; }
+  .reveal .two, .reveal .three, .reveal .four { gap: 14px; }
+  .box { padding: 12px 14px !important; }
+  .reveal pre code { font-size: 0.58em !important; }
+  .reveal table { font-size: 0.62em; }
+  .reveal th, .reveal td { padding: 6px 8px !important; }
+
+  .disclaimer { background:#fff8e1; border:1px solid #f0d97c; border-left:4px solid var(--warn); padding:10px 14px; border-radius:4px; font-size:0.72em; color:#5a4500; }
+</style>
+</head>
+<body>
+
+<div class="reveal"><div class="slides">
+
+<!-- ============================================================
+     BLOQUE 1 - APERTURA
+     ============================================================ -->
+
+<!-- 1. PORTADA -->
+<section>
+  <span class="tag">CAPACITACIÓN · USO RESPONSABLE DE IA</span>
+  <h1>Aplicando los secretos de los ingenieros de software para <span class="hl">exprimir la IA</span></h1>
+  <h3>Spec-Driven Development en labores legales y de fiscalización</h3>
+  <p class="small" style="margin-top:18px;"><b>Juan Alejandro Herrera López</b></p>
+</section>
+
+<!-- 2. AGENDA -->
+<section>
+  <h2>Agenda</h2>
+  <div class="four">
+    <div class="box">
+      <h3>① Por qué</h3>
+      <p class="small">Los LLMs son estocásticos. <b>Demo en vivo</b>: el mismo prompt produce salidas distintas. Por qué eso es un problema en un producto firmado.</p>
+    </div>
+    <div class="box">
+      <h3>② Metodología</h3>
+      <p class="small">Qué es SDD. Los 4 pasos: tesis, criterios de aceptación, borrador, QA.</p>
+    </div>
+    <div class="box">
+      <h3>③ Ejemplos</h3>
+      <p class="small">Caso <b>legal</b> (criterio jurídico) y caso de <b>fiscalización</b> (informe) resueltos con SDD de punta a punta.</p>
+    </div>
+    <div class="box purple">
+      <h3>④ Buenas prácticas</h3>
+      <p class="small">Confidencialidad, anonimización, verificación humana. Lo no negociable.</p>
+    </div>
+  </div>
+  <p class="small muted">Duración: 60 minutos · Charla con ejemplos prácticos · Demo en vivo del API de Gemini.</p>
+</section>
+
+<!-- 3. PREGUNTA DETONANTE -->
+<section>
+  <h2>Pregunta detonante</h2>
+  <p class="q">¿Cómo uso bien la IA<br>en un producto que voy a firmar?</p>
+  <div class="two">
+    <div class="box ghost">
+      <h3>Lo que ya está pasando en la práctica</h3>
+      <ul>
+        <li>"Gemini, redactame el oficio de prevención."</li>
+        <li>Pegar, retocar, firmar. Mezclar citas inventadas con criterio real.</li>
+        <li>No hay registro de qué se le pidió ni cómo se verificó.</li>
+        <li>La próxima ejecución dará un texto distinto: <b>no es reproducible</b>.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Para responder bien hace falta</h3>
+      <p>① Entender <b>por qué</b> el modelo no da siempre lo mismo (es estocástico).</p>
+      <p>② Saber qué <b>parámetros</b> se pueden controlar (temperature, top-p, top-k).</p>
+      <p>③ Dar al modelo una <b>especificación verificable</b> que colapse la varianza. Eso es SDD.</p>
+      <p>④ <b>Verificar humanamente</b> antes de firmar. Esa parte no se delega.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     BLOQUE 2 - TÉCNICA · POR QUÉ EL LLM NO ES UNA BASE DE DATOS
+     ============================================================ -->
+
+<!-- 4. LLMs SON ESTOCÁSTICOS -->
+<section>
+  <span class="tag">TÉCNICA · 1 DE 4</span>
+  <h2>El LLM es una máquina de probabilidad</h2>
+  <div class="two">
+    <div>
+      <p>No "sabe" cosas ni busca en una base de datos. Aprende una <b>distribución de probabilidad</b> sobre el siguiente token y la <b>muestrea</b>, token a token.</p>
+      <ul>
+        <li>Cada token depende de los anteriores.</li>
+        <li>Mismo prompt, dos ejecuciones → textos distintos. Es <b>diseño</b>, no error.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Ejemplo</h3>
+      <p class="small">Prompt: <code>"El plazo de prescripción es"</code> → próximo token:</p>
+      <ul class="clean" style="font-size:0.75em; margin-top:4px;">
+        <li><code>de</code> &nbsp; 0.52</li>
+        <li><code>aplicable</code> &nbsp; 0.07</li>
+        <li><code>cuatrienal</code> &nbsp; 0.03</li>
+        <li><code>...</code> cola larga</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 5. TEMPERATURE -->
+<section>
+  <span class="tag">TÉCNICA · 2 DE 4</span>
+  <h2>Temperature · el termostato de la creatividad</h2>
+  <div class="two">
+    <div>
+      <p>Antes de muestrear, las puntuaciones <code>z_i</code> de cada token se dividen entre un parámetro <b>T</b> (temperature) y se normalizan:</p>
+      <pre><code>p_i = softmax(z_i / T)</code></pre>
+      <p class="small">Sin necesidad de entender la fórmula: <b>T baja</b> aplasta la distribución hacia el token más probable; <b>T alta</b> reparte probabilidad hacia opciones menos obvias.</p>
+      <ul>
+        <li><b>T → 0</b>: siempre el token más probable. Seco, repetitivo, casi determinista.</li>
+        <li><b>T = 0.2</b>: precisión. Poca variación entre corridas. Ideal para citas, cuantificaciones, normativa.</li>
+        <li><b>T = 0.7 – 1.0</b>: conversacional. Distribución natural del modelo.</li>
+        <li><b>T &gt; 1.5</b>: cola larga amplificada. Creativo — también empieza a inventar.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Para un producto institucional</h3>
+      <p><b>T ≈ 0.2 – 0.4</b></p>
+      <p class="small">Un informe o un criterio jurídico necesitan <b>reproducibilidad y precisión</b> sobre creatividad. Si necesita ideas, suba a 0.7 solo para el brainstorming y baje para la redacción final.</p>
+      <p class="small muted"><b>Ojo:</b> bajar T <i>no elimina</i> alucinaciones ni errores de fondo. Solo reduce la varianza entre ejecuciones. La verificación humana sigue siendo obligatoria.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. TOP-P Y TOP-K -->
+<section>
+  <span class="tag">TÉCNICA · 3 DE 4</span>
+  <h2>Top-k y Top-p · podar el espacio de opciones</h2>
+  <div class="two">
+    <div class="box">
+      <h3>Top-k</h3>
+      <p>Antes de muestrear, el modelo conserva solo los <b>k</b> tokens más probables y descarta el resto.</p>
+      <p class="small"><b>Ejemplo k=40</b>: el muestreo nunca toca nada fuera del top-40 candidatos.</p>
+      <p class="small muted">Problema: es <b>rígido</b>. En contextos con pocos candidatos razonables, k=40 incluye ruido; en contextos ambiguos, k=40 corta opciones válidas.</p>
+    </div>
+    <div class="box purple">
+      <h3>Top-p (nucleus sampling)</h3>
+      <p>El modelo conserva el conjunto mínimo de tokens cuya <b>probabilidad acumulada ≥ p</b>.</p>
+      <p class="small"><b>Ejemplo p=0.9</b>: si los 3 tokens top ya suman 0.92, solo esos 3 entran al sorteo. Si ninguno domina, entrarán 30 o 40.</p>
+      <p class="small muted">Ventaja: <b>dinámico</b>. Se ajusta al contexto automáticamente.</p>
+    </div>
+  </div>
+  <div class="box ghost" style="margin-top:12px;">
+    <h3>Receta conservadora para productos institucionales</h3>
+    <p>Combine los tres: <code>temperature = 0.2 – 0.3</code> · <code>top-p = 0.1 – 0.3</code> · <code>top-k = 20 – 40</code>. Menos variación, más precisión. El costo: menos "voz humana" — que generalmente es lo que se quiere en un oficio o un informe técnico.</p>
+  </div>
+</section>
+
+<!-- 6b. EJEMPLO INTERACTIVO TOP-K Y TOP-P -->
+<section>
+  <span class="tag">EJEMPLO INTERACTIVO · TOP-K Y TOP-P</span>
+  <h2>Mueva los sliders y vea qué tokens sobreviven</h2>
+  <p class="small muted">Prompt: <code>"La contratación administrativa requiere..."</code> → 12 tokens candidatos. Verde = sobrevive al muestreo. Gris = descartado.</p>
+
+  <div class="pk-demo">
+    <div class="pk-controls">
+      <div class="pk-control">
+        <label>top-k = <b id="pk-k-val" style="color:var(--accent);">12</b> <span class="small muted">(cantidad máxima de tokens)</span></label>
+        <input type="range" id="pk-k" min="1" max="12" value="12" step="1">
+      </div>
+      <div class="pk-control">
+        <label>top-p = <b id="pk-p-val" style="color:var(--accent2);">1.00</b> <span class="small muted">(masa acumulada)</span></label>
+        <input type="range" id="pk-p" min="0.05" max="1.0" value="1.0" step="0.05">
+      </div>
+      <div class="pk-stats" id="pk-stats">—</div>
+    </div>
+    <div class="pk-bars" id="pk-bars"></div>
+    <div class="pk-hint" id="pk-hint">—</div>
+  </div>
+</section>
+
+<!-- 7. PUENTE - POR QUÉ SDD -->
+<section>
+  <span class="tag">TÉCNICA · 4 DE 4</span>
+  <h2>Pero el ajuste técnico no basta</h2>
+  <div class="two">
+    <div class="box ghost">
+      <h3 style="color:var(--bad);">Aun con T=0.2 y top-p=0.2</h3>
+      <p>Si su prompt es vago ("redactame el oficio de prevención sobre contratación"), el modelo va a:</p>
+      <ul>
+        <li><b>Alucinar</b> normativa, números de artículo y jurisprudencia que no existen.</li>
+        <li><b>Perder el foco</b> a mitad del texto y derivar a temas adyacentes.</li>
+        <li><b>Omitir</b> elementos críticos que usted tenía en la cabeza pero nunca le pidió explícitamente.</li>
+      </ul>
+      <p class="small">Bajar la varianza del muestreo no arregla un prompt sin especificación.</p>
+    </div>
+    <div class="box">
+      <h3 class="good">La pieza que falta</h3>
+      <p>Una <b>especificación explícita</b>: qué debe cumplir el producto, con <b>criterios verificables uno por uno</b>.</p>
+      <p>Esa es la disciplina que los ingenieros de software usan hace décadas: <b>Spec-Driven Development</b>. Le da al modelo (y a usted) un marco para converger en lugar de improvisar.</p>
+      <p class="chip purple">Siguiente bloque: demo en vivo</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     BLOQUE 3 - DEMO EN VIVO · ALEATORIEDAD DEL API DE GEMINI
+     ============================================================ -->
+
+<!-- 8. DEMO · INTRO -->
+<section>
+  <span class="tag purple">DEMO EN VIVO · 1 DE 2</span>
+  <h2>Vamos a comprobarlo en vivo</h2>
+  <div class="two">
+    <div class="box">
+      <h3>El experimento</h3>
+      <p>El mismo prompt, ejecutado <b>6 veces</b> en el siguiente slide:</p>
+      <ul>
+        <li><b>3 veces</b> con <code>temperature = 0.2</code> (precisión)</li>
+        <li><b>3 veces</b> con <code>temperature = 1.0</code> (conversacional)</li>
+      </ul>
+      <p class="small">Observe cuánto se parecen las 3 corridas de T=0.2 entre sí, y cuánto divergen las 3 de T=1.0.</p>
+    </div>
+    <div class="box purple">
+      <h3>El prompt</h3>
+      <p class="small" style="font-style:italic;">"Redacta una conclusión preliminar de <b>6 a 8 líneas</b> para un informe de fiscalización. Hechos: la entidad no publicó el cartel de licitación... Incluye hallazgo, irregularidad, riesgo y recomendación."</p>
+      <p class="small muted">Prompt <b>estructurado pero genérico</b>. Pide texto largo a propósito — con respuestas cortas el efecto de la temperatura no se ve.</p>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:10px;">Necesita una API key gratis de <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Se guarda solo en su browser (localStorage), nunca se envía a otro lado.</p>
+</section>
+
+<!-- 9. DEMO · CONSOLA INTERACTIVA -->
+<section>
+  <span class="tag purple">DEMO EN VIVO · 2 DE 2</span>
+  <h2>Mismo prompt, 6 corridas</h2>
+  <div class="demo">
+    <label style="font-size:0.85em; color:var(--accent);">① API key de Google AI Studio &nbsp;<span class="small muted" style="font-weight:normal;">(empieza con <code>AIza</code> · gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>)</span></label>
+    <input type="password" id="demo-key" placeholder="AIzaSy..." style="font-size:0.95em; padding:8px 10px; border-width:2px;">
+
+    <label style="margin-top:8px;">② Prompt (puede editarlo)</label>
+    <textarea id="demo-prompt">Redacta una conclusión preliminar de 6 a 8 líneas para un informe de fiscalización. Hechos: la entidad fiscalizada no publicó el cartel de licitación en el sistema oficial, en aparente contravención a la normativa de contratación pública. Incluye en orden: (a) el hallazgo en una frase, (b) por qué configura una irregularidad, (c) el riesgo institucional asociado, y (d) una recomendación general. No cites artículos ni jurisprudencia específica.</textarea>
+
+    <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; align-items:end; margin-top:8px;">
+      <div>
+        <label>T baja <span class="small" style="color:var(--accent);">(precisión)</span></label>
+        <input type="number" id="demo-tlow" value="0.2" min="0" max="2" step="0.1">
+      </div>
+      <div>
+        <label>T alta <span class="small" style="color:var(--accent2);">(creativa)</span></label>
+        <input type="number" id="demo-thigh" value="1.5" min="0" max="2" step="0.1">
+      </div>
+      <div>
+        <label>Top-p <span class="small muted">(0–1)</span></label>
+        <input type="number" id="demo-topp" value="0.95" min="0" max="1" step="0.05">
+      </div>
+      <div>
+        <label>Top-k <span class="small muted">(1–100)</span></label>
+        <input type="number" id="demo-topk" value="40" min="1" max="100" step="1">
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns: 1fr 1fr 1fr 2fr; gap:8px; align-items:end; margin-top:6px;">
+      <div>
+        <label>Modelo</label>
+        <select id="demo-model">
+          <option value="gemini-2.5-flash" selected>gemini-2.5-flash</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+        </select>
+      </div>
+      <div>
+        <label>Max tokens</label>
+        <select id="demo-max">
+          <option value="250">250</option>
+          <option value="500" selected>500</option>
+          <option value="800">800</option>
+        </select>
+      </div>
+      <div>
+        <label title="Gemini 2.5 razona internamente y eso estabiliza salidas. Apagar para ver más caos.">Thinking</label>
+        <select id="demo-thinking">
+          <option value="0" selected>OFF (más caos)</option>
+          <option value="-1">Auto (estabiliza)</option>
+        </select>
+      </div>
+      <div>
+        <button class="primary" id="demo-run">③ Generar 6 respuestas</button>
+      </div>
+    </div>
+    <div class="status" id="demo-status">Pegue su API key y dale al botón. Para más caos: T alta ≥ 1.5, Top-p = 1.0, Top-k = 100, Thinking = OFF.</div>
+
+    <div id="demo-label-low" style="margin-top:14px; font-size:0.78em; font-weight:700; color:var(--accent);">temperature = 0.2 · precisión</div>
+    <div class="runs">
+      <div class="run"><div class="h">Corrida 1</div><div id="demo-out-0">—</div></div>
+      <div class="run"><div class="h">Corrida 2</div><div id="demo-out-1">—</div></div>
+      <div class="run"><div class="h">Corrida 3</div><div id="demo-out-2">—</div></div>
+    </div>
+
+    <div id="demo-label-high" style="margin-top:10px; font-size:0.78em; font-weight:700; color:var(--accent2);">temperature = 1.0 · creativa</div>
+    <div class="runs">
+      <div class="run" style="border-left-color:var(--accent2);"><div class="h" style="color:var(--accent2);">Corrida 1</div><div id="demo-out-3">—</div></div>
+      <div class="run" style="border-left-color:var(--accent2);"><div class="h" style="color:var(--accent2);">Corrida 2</div><div id="demo-out-4">—</div></div>
+      <div class="run" style="border-left-color:var(--accent2);"><div class="h" style="color:var(--accent2);">Corrida 3</div><div id="demo-out-5">—</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     BLOQUE 4 - QUÉ ES SDD
+     ============================================================ -->
+
+<!-- 10. DE CÓDIGO A PRODUCTOS -->
+<section>
+  <span class="tag">METODOLOGÍA · 1 DE 6</span>
+  <h2>De especificar código a especificar productos</h2>
+  <div class="two">
+    <div>
+      <p>Los ingenieros de software, antes de programar, <b>especifican</b>: qué entra, qué sale, qué condiciones debe cumplir el resultado, qué se considera "aprobado".</p>
+      <ul>
+        <li>Una resolución es un "artefacto" con <b>requisitos formales</b>.</li>
+        <li>Un informe de auditoría tiene <b>entradas</b> (hechos, normativa), <b>lógica</b> (análisis) y una <b>salida</b> (conclusión y recomendación).</li>
+        <li>Si no pasa la revisión del superior, se devuelve para corrección — igual que un cambio de código rechazado en revisión de pares antes de entrar al sistema oficial.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>La apuesta</h3>
+      <p>Aplicar la disciplina de <b>Spec-Driven Development</b> a los productos institucionales que se firman.</p>
+      <p class="chip purple">Spec-Driven Development</p>
+      <p class="small">Mismo modelo mental que se usa en software. Cambia el dominio, no el rigor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11. QUÉ ES SDD -->
+<section>
+  <span class="tag">METODOLOGÍA · 2 DE 6</span>
+  <h2>Qué es SDD</h2>
+  <div class="two">
+    <div class="box ghost">
+      <h3 class="bad">Sin SDD</h3>
+      <p class="small">"Gemini, redactame el oficio de prevención sobre contratación."</p>
+      <ul>
+        <li>El LLM improvisa la estructura.</li>
+        <li>Mezcla cosas correctas con alucinadas.</li>
+        <li>No hay forma de verificar criterio por criterio.</li>
+        <li>Próxima corrida: texto distinto.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3 class="good">Con SDD</h3>
+      <p class="small">"Antes de redactar, definí qué debe cumplir el producto."</p>
+      <ul>
+        <li>Tesis explícita: qué se afirma.</li>
+        <li>Criterios verificables uno por uno.</li>
+        <li>Borrador con etiquetas que mapean a los criterios.</li>
+        <li>QA: marcar criterio cumplido / pendiente.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:10px; text-align:center;">SDD no hace el producto mejor por arte de magia — lo hace <b>verificable</b>. La calidad sigue saliendo del criterio humano.</p>
+</section>
+
+<!-- 12. LOS 4 PASOS · OVERVIEW -->
+<section>
+  <span class="tag">METODOLOGÍA · 3 DE 6</span>
+  <h2>Los 4 pasos de SDD</h2>
+  <div class="flow">
+    <div class="step">
+      <div class="n">①</div>
+      <h3 style="margin-top:6px;">Tesis</h3>
+      <p class="small">Qué se afirma, qué pregunta se responde.</p>
+    </div>
+    <div class="step">
+      <div class="n">②</div>
+      <h3 style="margin-top:6px;">Criterios de aceptación</h3>
+      <p class="small">5–8 condiciones verificables (CA-01 a CA-08).</p>
+    </div>
+    <div class="step purple">
+      <div class="n">③</div>
+      <h3 style="margin-top:6px;">Borrador</h3>
+      <p class="small">Texto con etiquetas <code>[CA-XX]</code> que mapean al CA correspondiente.</p>
+    </div>
+    <div class="step purple">
+      <div class="n">④</div>
+      <h3 style="margin-top:6px;">QA</h3>
+      <p class="small">Marcar cada CA como cumplido o pendiente antes de firmar.</p>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:14px;">Los pasos 1 y 2 son humanos — los hace usted antes de hablarle al LLM. El paso 3 lo hace el LLM. El paso 4 lo vuelve a hacer usted (eventualmente con ayuda del LLM).</p>
+</section>
+
+<!-- 13. PASO 1 · TESIS -->
+<section>
+  <span class="tag">METODOLOGÍA · 4 DE 6</span>
+  <h2>① Tesis y pregunta</h2>
+  <div class="two">
+    <div>
+      <p>Antes de prompt, antes de spec, antes de cualquier cosa: una frase que diga <b>qué se afirma</b> y <b>qué pregunta se responde</b>.</p>
+      <p>Sin tesis explícita, el resto se construye sobre arena.</p>
+    </div>
+    <div>
+      <div class="box" style="margin-bottom:8px;">
+        <h3 class="chip">Legal · contestación demanda</h3>
+        <p class="small">"El banco no es responsable porque la actora compartió voluntariamente sus credenciales, configurando culpa exclusiva de la víctima."</p>
+      </div>
+      <div class="box purple">
+        <h3 class="chip purple">Fiscalización · informe</h3>
+        <p class="small">"La entidad incumplió la obligación de publicar el cartel de licitación en el sistema oficial, lo que vulnera los principios de transparencia y libre concurrencia."</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14. PASO 2 · CRITERIOS DE ACEPTACIÓN -->
+<section>
+  <span class="tag">METODOLOGÍA · 5 DE 6</span>
+  <h2>② Criterios de aceptación</h2>
+  <p class="small">Entre 5 y 8 condiciones <b>verificables</b>, no opiniones. Cada una se puede marcar verdadera o falsa al revisar el escrito.</p>
+  <div class="two" style="margin-top:8px;">
+    <div class="box">
+      <h3 class="chip">Legal</h3>
+      <ul style="font-size:0.78em;">
+        <li><b>CA-01</b> · Se invoca expresamente la culpa exclusiva de la víctima (Art. 1045 CC).</li>
+        <li><b>CA-02</b> · Se documenta que las credenciales son personalísimas.</li>
+        <li><b>CA-03</b> · Se ofrece prueba del cumplimiento de protocolos de seguridad del banco.</li>
+        <li><b>CA-04</b> · Se rebate la aplicación del Art. 35 Ley 7472.</li>
+      </ul>
+    </div>
+    <div class="box purple">
+      <h3 class="chip purple">Fiscalización</h3>
+      <ul style="font-size:0.78em;">
+        <li><b>CA-01</b> · Se cita la norma específica que exige la publicación.</li>
+        <li><b>CA-02</b> · Se identifica la fecha en que debió publicarse y la fecha en que efectivamente no se hizo.</li>
+        <li><b>CA-03</b> · Se cuantifica el monto de la contratación afectada.</li>
+        <li><b>CA-04</b> · Se propone una recomendación ejecutable y medible.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 15. PASO 3 · BORRADOR + PASO 4 · QA -->
+<section>
+  <span class="tag">METODOLOGÍA · 6 DE 6</span>
+  <h2>③ Borrador con etiquetas · ④ QA</h2>
+  <div class="two">
+    <div class="box">
+      <h3>③ Borrador con etiquetas</h3>
+      <p class="small">El LLM redacta y <b>etiqueta</b> cada párrafo con el código del CA al que responde:</p>
+      <pre style="background:#fff; border:1px solid #d5dde6; border-radius:4px; padding:8px; font-size:0.62em; line-height:1.4;"><code>"[CA-01] La actora proporcionó voluntariamente
+sus credenciales personales al llamante, lo que
+configura culpa exclusiva conforme al Art. 1045
+del Código Civil...
+
+[CA-02] Las credenciales de banca electrónica
+son personalísimas. El contrato de servicios
+suscrito establece..."</code></pre>
+      <p class="small muted">Cada bloque es <b>trazable</b> al criterio que pretende satisfacer.</p>
+    </div>
+    <div class="box purple">
+      <h3>④ QA antes de firmar</h3>
+      <p class="small">Para cada CA, dos preguntas:</p>
+      <ul style="font-size:0.8em;">
+        <li>¿Está presente en el escrito? <b>(sí/no)</b></li>
+        <li>¿Está argumentado con norma y prueba? <b>(sí/no/parcial)</b></li>
+      </ul>
+      <table style="font-size:0.7em; margin-top:6px;">
+        <tr><th>CA</th><th>Presente</th><th>Argumentado</th></tr>
+        <tr><td>CA-01</td><td class="good">✓</td><td class="good">✓</td></tr>
+        <tr><td>CA-02</td><td class="good">✓</td><td class="warn">parcial</td></tr>
+        <tr><td>CA-03</td><td class="good">✓</td><td class="good">✓</td></tr>
+        <tr><td>CA-04</td><td class="bad">✗</td><td class="bad">—</td></tr>
+      </table>
+      <p class="small muted">CA-04 pendiente → no firma todavía. Vuelve al paso 3.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     BLOQUE 5 - EJEMPLO PRÁCTICO COMPLETO · LEGAL
+     SDD aplicado a una contestación de demanda usando Gemini web
+     ============================================================ -->
+
+<!-- 16. EJEMPLO LEGAL · CONTEXTO -->
+<section>
+  <span class="tag purple">EJEMPLO PRÁCTICO · CASO REAL</span>
+  <h2>SDD sobre una contestación de demanda</h2>
+  <p class="small muted">Sin tocar API ni código. Solo <b>copiar y pegar en <code>gemini.google.com</code></b>. El kit completo está en el repo <code>SDD_legal</code> (links al final).</p>
+  <div class="box">
+    <h3>El caso (anonimizado)</h3>
+    <p class="small"><b>Demandante:</b> "Parte A", titular de cuenta bancaria. <b>Demandado:</b> "Banco X". <b>Pretensión:</b> ¢14.200.000 por estafa digital del 8 de enero de 2026.</p>
+    <p class="small"><b>Hechos clave:</b> la actora recibió una llamada de un supuesto "funcionario de seguridad" del banco, entregó voluntariamente su token de 6 dígitos y su clave de banca en línea. Se realizaron 3 transferencias por ¢5.8M + ¢4.9M + ¢3.5M en 7 minutos. El banco no activó alertas.</p>
+    <p class="small"><b>Fundamento del demandante:</b> Art. 1048 CC (responsabilidad objetiva), Art. 35 Ley 7472, Acuerdo SUGEF 15-16.</p>
+  </div>
+  <p class="small muted">Somos los abogados del banco. Vamos a usar SDD para preparar la contestación. 4 pasos.</p>
+</section>
+
+<!-- 17. PASO 1 · TESIS Y SPEC EN GEMINI -->
+<section>
+  <span class="tag purple">EJEMPLO LEGAL · PASO 1</span>
+  <h2>Pegale esto a Gemini para que arme la spec</h2>
+  <p class="small muted">En <code>gemini.google.com</code>, nuevo chat. Modelo: Gemini 2.5 Pro o Flash. Copie el prompt completo y, donde dice <code>[PEGAR DEMANDA]</code>, pegue el texto de la demanda (kit del repo).</p>
+  <div class="prompt-box">
+    <button class="copy-btn" type="button" data-copy-target="prompt-paso1">Copiar</button>
+    <pre><code id="prompt-paso1">Soy abogado del demandado. Voy a contestar una demanda usando metodología SDD (Spec-Driven Development).
+
+Paso 1: leé la demanda que te paso al final y devolveme UN ÚNICO JSON con esta estructura:
+- caso: tipo, materia, plazo procesal
+- partes: cliente, contraparte
+- resultado_esperado.opciones: 2-3 estrategias defensivas con ventaja, riesgo, e investigación previa necesaria
+- restricciones_criticas: hechos que limitan las opciones
+- criterios_aceptacion: 5-8 criterios falseables (CA-01..CA-08) con código, descripción, nivel (Crítico/Importante/Defensa), norma_base, prueba_requerida
+- mapa_normativo: cuáles normas favorecen a cuál parte
+
+Reglas:
+- La normativa debe ser de COSTA RICA. No inventes leyes argentinas, mexicanas ni de otro país.
+- Si no podés ubicar una norma específica, escribí "VERIFICAR-CITA" en su lugar.
+- NO redactes la contestación todavía. NO elijas la estrategia — yo decido.
+- Devolveme SOLO el JSON dentro de un bloque ```json.
+
+DEMANDA:
+"""
+[PEGAR DEMANDA]
+"""</code></pre>
+  </div>
+  <p class="small"><b>Resultado esperado:</b> un JSON con 2-3 opciones estratégicas que <b>usted</b> evalúa. Por ejemplo: (a) culpa exclusiva de la víctima, (b) cumplimiento debido del banco, (c) hecho de tercero.</p>
+</section>
+
+<!-- 18. PASO 2 · DECISIÓN HUMANA -->
+<section>
+  <span class="tag purple">EJEMPLO LEGAL · PASO 2</span>
+  <h2>Usted decide la estrategia · no Gemini</h2>
+  <div class="two">
+    <div class="box">
+      <h3>Las 3 opciones que devolvió el modelo</h3>
+      <ul style="font-size:0.8em;">
+        <li><b>(A) Culpa exclusiva de la víctima.</b> Ventaja: Art. 1045 CC. Riesgo: el Art. 1048 CC podría aplicar de igual modo.</li>
+        <li><b>(B) Cumplimiento debido del banco.</b> Ventaja: el banco tiene protocolos SUGEF. Riesgo: requiere prueba de que las alertas funcionaban.</li>
+        <li><b>(C) Hecho de tercero (estafador).</b> Ventaja: traslada responsabilidad. Riesgo: el banco aun así pudo prevenir.</li>
+      </ul>
+    </div>
+    <div class="box purple">
+      <h3>La decisión</h3>
+      <p>Combinación <b>(A) + (B)</b>: tesis principal en culpa exclusiva, tesis subsidiaria en cumplimiento debido.</p>
+      <p class="small">Esta decisión va dentro del JSON, en el campo <code>resultado_esperado.decision_estrategica</code>. Le decimos a Gemini la siguiente vuelta:</p>
+      <div class="prompt-box" style="padding-right:80px;">
+        <button class="copy-btn" type="button">Copiar</button>
+        <pre><code>"decision_estrategica": "Principal: culpa exclusiva (Art. 1045 CC). Subsidiaria: cumplimiento debido del banco con protocolos SUGEF 15-16."</code></pre>
+      </div>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:8px;">La decisión es <b>profesional, humana, no delegable</b>. El LLM solo prepara opciones — el abogado responde con su firma.</p>
+</section>
+
+<!-- 19. PASO 3 · REDACCIÓN -->
+<section>
+  <span class="tag purple">EJEMPLO LEGAL · PASO 3</span>
+  <h2>Ahora sí, pídele que redacte</h2>
+  <p class="small muted">Mismo chat. Siguiente mensaje:</p>
+  <div class="prompt-box">
+    <button class="copy-btn" type="button">Copiar</button>
+    <pre><code>Ya completé el JSON con mi decision_estrategica. Aquí va:
+[pegar JSON completo con la decisión]
+
+Paso 3: redactá la contestación a la demanda siguiendo esta estructura:
+1. Encabezado procesal
+2. Hechos: aceptación/negación uno por uno
+3. Excepciones (forma + fondo)
+4. Fundamentación de la tesis principal Y subsidiaria
+5. Prueba ofrecida
+6. Pretensión
+
+REGLAS:
+- Cada párrafo argumentativo debe terminar con la etiqueta [CA-XX] del criterio al que responde.
+- Si no podés cumplir un CA con la información dada, marcarlo [CA-XX: PENDIENTE - falta evidencia X].
+- No inventes jurisprudencia ni números de voto. Si necesitás una cita, escribí [CITA-PENDIENTE: tipo de resolución].
+- Tono jurídico costarricense, no formal en exceso.</code></pre>
+  </div>
+  <p class="small">Gemini te devuelve la contestación con etiquetas. Las etiquetas son la <b>trazabilidad</b>: ves de un vistazo qué párrafo responde a qué CA.</p>
+</section>
+
+<!-- 20. PASO 4 · QA -->
+<section>
+  <span class="tag purple">EJEMPLO LEGAL · PASO 4</span>
+  <h2>QA final · ¿está firmable?</h2>
+  <p class="small muted">Último mensaje en el chat:</p>
+  <div class="prompt-box">
+    <button class="copy-btn" type="button">Copiar</button>
+    <pre><code>Paso 4: revisá tu propio borrador. Para cada CA del JSON original, devolveme una tabla con:
+| CA | descripción | presente | argumentado | norma_citada | prueba_ofrecida |
+Marcá ✓, ✗, o "parcial". Identificá qué CA está incompleto.</code></pre>
+  </div>
+  <div class="box" style="margin-top:8px;">
+    <h3>Ejemplo de reporte QA devuelto</h3>
+    <table style="font-size:0.7em; margin-top:4px;">
+      <tr><th>CA</th><th>Descripción</th><th>Presente</th><th>Argumentado</th><th>Norma</th></tr>
+      <tr><td>CA-01</td><td>Culpa exclusiva víctima</td><td class="good">✓</td><td class="good">✓</td><td class="good">✓</td></tr>
+      <tr><td>CA-02</td><td>Credenciales personalísimas</td><td class="good">✓</td><td class="warn">parcial</td><td class="good">✓</td></tr>
+      <tr><td>CA-03</td><td>Cumplimiento protocolos SUGEF</td><td class="good">✓</td><td class="good">✓</td><td class="good">✓</td></tr>
+      <tr><td>CA-04</td><td>Rebate Art. 35 Ley 7472</td><td class="bad">✗</td><td class="bad">—</td><td class="bad">—</td></tr>
+      <tr><td>CA-05</td><td>Excepción de falta de causa</td><td class="good">✓</td><td class="good">✓</td><td class="good">✓</td></tr>
+    </table>
+    <p class="small bad" style="margin-top:4px;">CA-04 ausente → todavía NO firmable. Vuelta al paso 3: "agregame un párrafo que rebata específicamente la aplicación del Art. 35 de la Ley 7472".</p>
+  </div>
+  <p class="small muted" style="margin-top:8px;"><b>Esta iteración es la disciplina.</b> Sin SDD, el abogado leería el borrador completo buscando si "está todo". Con SDD, lee una tabla de 5 filas.</p>
+</section>
+
+<!-- ============================================================
+     BLOQUE 6 - BUENAS PRÁCTICAS DE USO INSTITUCIONAL
+     ============================================================ -->
+
+<!-- 21. CONFIDENCIALIDAD -->
+<section>
+  <span class="tag">BUENAS PRÁCTICAS · 1 DE 3</span>
+  <h2>Confidencialidad y anonimización</h2>
+  <div class="two">
+    <div class="box ghost">
+      <h3 class="bad">No suba a un LLM externo</h3>
+      <ul>
+        <li>Nombres reales de funcionarios bajo investigación.</li>
+        <li>Cédulas, números de cuenta, montos exactos identificables.</li>
+        <li>Expedientes activos con datos sensibles.</li>
+        <li>Información clasificada o restringida.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3 class="good">Anonimice antes</h3>
+      <ul>
+        <li>Reemplace nombres por "Sujeto A", "Entidad X".</li>
+        <li>Use rangos en lugar de cifras exactas ("entre ¢10 y ¢15 millones").</li>
+        <li>Cambie números de expediente por códigos genéricos.</li>
+        <li>Quite metadatos del documento si lo sube.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small muted" style="margin-top:8px;"><b>Regla simple:</b> si un dato no puede salir de su organización por correo, tampoco debería ir a un LLM externo sin anonimizar.</p>
+</section>
+
+<!-- 22. AUDITABILIDAD -->
+<section>
+  <span class="tag">BUENAS PRÁCTICAS · 2 DE 3</span>
+  <h2>Auditabilidad · que quede registro</h2>
+  <div class="two">
+    <div>
+      <p>Si usted firma un producto institucional construido con apoyo de IA, debe poder reconstruir <b>cómo se construyó</b>. Eso requiere registro.</p>
+      <ul>
+        <li><b>El prompt:</b> el texto exacto que se le dio al modelo.</li>
+        <li><b>Los parámetros:</b> modelo, T, top-p, top-k.</li>
+        <li><b>La respuesta:</b> la salida original sin retoques.</li>
+        <li><b>La intervención humana:</b> qué se cambió y por qué.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>Formato simple</h3>
+      <p class="small">Una carpeta junto al expediente con:</p>
+      <ul class="clean" style="font-size:0.78em;">
+        <li><code>01_prompt.txt</code></li>
+        <li><code>02_parametros.txt</code></li>
+        <li><code>03_respuesta_cruda.txt</code></li>
+        <li><code>04_version_final.docx</code></li>
+        <li><code>05_diferencias.txt</code></li>
+      </ul>
+      <p class="small muted">5 archivos. 2 minutos. Defensa absoluta si lo cuestionan.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23. VERIFICACIÓN HUMANA -->
+<section>
+  <span class="tag">BUENAS PRÁCTICAS · 3 DE 3</span>
+  <h2>Verificación humana · lo no delegable</h2>
+  <div class="two">
+    <div class="box">
+      <h3>El LLM nunca firma</h3>
+      <p>La responsabilidad sobre un producto firmado por un funcionario público <b>no se transfiere</b> al modelo de IA. SDD facilita la verificación, no la reemplaza.</p>
+      <ul>
+        <li>Revisar manualmente cada cita normativa.</li>
+        <li>Verificar cada número de artículo y cada referencia jurisprudencial.</li>
+        <li>Releer el documento completo con foco en alucinación.</li>
+        <li>Confrontar la conclusión con la evidencia.</li>
+      </ul>
+    </div>
+    <div class="box purple">
+      <h3>Los modos típicos de falla</h3>
+      <ul style="font-size:0.82em;">
+        <li><b>Citas inventadas:</b> Art. 1052 bis CC (no existe).</li>
+        <li><b>Jurisprudencia falsa:</b> Voto 2024-15487 — no existe.</li>
+        <li><b>Sesgo del modelo:</b> tono y postura del LLM que no coincide con su criterio profesional.</li>
+        <li><b>Datos desactualizados:</b> normativa derogada citada como vigente.</li>
+        <li><b>Argumentación circular:</b> usa la conclusión como premisa.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     BLOQUE 9 - CIERRE
+     ============================================================ -->
+
+<!-- 24. CIERRE -->
+<section>
+  <h2>Cierre</h2>
+  <div class="two">
+    <div class="box">
+      <h3>Lo que se lleva</h3>
+      <ul>
+        <li>Una <b>metodología transversal</b>: resoluciones, criterios, informes de auditoría, oficios.</li>
+        <li>Una <b>postura clara</b> frente a la IA: úsela, pero firme usted.</li>
+        <li>Saber qué <b>parámetros</b> tocar para reducir varianza (T, top-p, top-k).</li>
+        <li>Una idea concreta de cómo <b>especificar antes de redactar</b>.</li>
+      </ul>
+    </div>
+    <div class="box purple">
+      <h3>Lo no negociable</h3>
+      <ul>
+        <li><b>Confidencialidad:</b> anonimizar antes de subir a un LLM externo.</li>
+        <li><b>Trazabilidad:</b> registrar prompt, parámetros, respuesta cruda y diferencias.</li>
+        <li><b>Verificación humana:</b> el LLM nunca firma.</li>
+        <li><b>Cita normativa:</b> revisar manualmente — el modelo las inventa.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="small muted" style="text-align:center; margin-top: 18px;">La IA no garantiza calidad. SDD garantiza <b>trazabilidad y auditabilidad</b>. La calidad sigue saliendo de su criterio profesional.</p>
+</section>
+
+<!-- 25. RECURSOS Y LINKS -->
+<section>
+  <h2>Recursos · profundice por su cuenta</h2>
+  <div class="two">
+    <div class="box">
+      <h3>SDD aplicado a Derecho</h3>
+      <p class="small">Toda la metodología, kit reutilizable y código abierto del ejemplo legal que vimos:</p>
+      <ul class="clean">
+        <li><b>App web (no requiere instalar nada):</b><br><a href="https://github.com/alejoherrera/SDD_LEGAL_app" target="_blank" rel="noopener">github.com/alejoherrera/SDD_LEGAL_app</a></li>
+        <li><b>CLI/GUI en Python (con Gemini):</b><br><a href="https://github.com/alejoherrera/SDD_legal" target="_blank" rel="noopener">github.com/alejoherrera/SDD_legal</a></li>
+      </ul>
+      <p class="small muted">El kit incluye: schema JSON de la spec, prompts de análisis y redacción en español e inglés, demanda de ejemplo (la que vimos).</p>
+    </div>
+    <div class="box purple">
+      <h3>Material de esta charla</h3>
+      <p class="small">Este deck, las notas y los ejemplos de fiscalización:</p>
+      <ul class="clean">
+        <li><b>Repo de la charla:</b><br><a href="https://github.com/alejoherrera/SDD_contraloria" target="_blank" rel="noopener">github.com/alejoherrera/SDD_contraloria</a></li>
+      </ul>
+      <p class="small muted">Licencia MIT. Tome lo que sirva, adapte lo que haga falta.</p>
+    </div>
+  </div>
+  <div class="box ghost" style="margin-top:14px;">
+    <h3>Contacto</h3>
+    <p class="small"><b>Juan Alejandro Herrera López</b></p>
+    <p class="small muted">Si aplica SDD a un producto real y quiere contarlo, escríbame — me interesa la evidencia empírica.</p>
+  </div>
+</section>
+
+</div></div>
+
+<div class="classmeta">Aplicando los secretos de los ingenieros de software para exprimir la IA · 2026</div>
+
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    transition: 'slide',
+    controls: true,
+    progress: true,
+    center: true,
+    slideNumber: 'c/t',
+    width: 1280,
+    height: 800,
+    margin: 0.05,
+    minScale: 0.2,
+    maxScale: 1.6
+  });
+
+  /* ============================================================
+     BOTONES DE COPIA EN PROMPTS
+     ============================================================ */
+  (function setupCopyButtons() {
+    document.querySelectorAll('.copy-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var box = btn.closest('.prompt-box');
+        var code = box ? box.querySelector('code, pre') : null;
+        if (!code) return;
+        var text = code.textContent;
+        var done = function(ok) {
+          btn.textContent = ok ? 'Copiado' : 'Error';
+          if (ok) btn.classList.add('copied');
+          setTimeout(function() {
+            btn.textContent = 'Copiar';
+            btn.classList.remove('copied');
+          }, 1600);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+        } else {
+          // Fallback para browsers viejos / contextos no seguros
+          var ta = document.createElement('textarea');
+          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = 0;
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand('copy'); done(true); } catch(e) { done(false); }
+          document.body.removeChild(ta);
+        }
+      });
+    });
+  })();
+
+  /* ============================================================
+     DEMO INTERACTIVO TOP-K Y TOP-P (sin API)
+     ============================================================ */
+  (function setupPKDemo() {
+    var tokens = [
+      {name: 'publicación',         p: 0.34},
+      {name: 'transparencia',       p: 0.21},
+      {name: 'cumplir',             p: 0.14},
+      {name: 'respetar',            p: 0.09},
+      {name: 'verificar',           p: 0.06},
+      {name: 'fundamentar',         p: 0.04},
+      {name: 'motivar',             p: 0.03},
+      {name: 'la',                  p: 0.03},
+      {name: 'observar',            p: 0.02},
+      {name: 'acatar',              p: 0.015},
+      {name: 'respaldar',           p: 0.01},
+      {name: 'otros (cola larga)',  p: 0.025}
+    ];
+
+    var kEl     = document.getElementById('pk-k');
+    var pEl     = document.getElementById('pk-p');
+    var kValEl  = document.getElementById('pk-k-val');
+    var pValEl  = document.getElementById('pk-p-val');
+    var barsEl  = document.getElementById('pk-bars');
+    var statsEl = document.getElementById('pk-stats');
+    var hintEl  = document.getElementById('pk-hint');
+
+    if (!kEl) return; // slide no existe en este render
+
+    var maxP = 0;
+    tokens.forEach(function(t){ if (t.p > maxP) maxP = t.p; });
+
+    function render() {
+      var k = parseInt(kEl.value, 10);
+      var p = parseFloat(pEl.value);
+      kValEl.textContent = k;
+      pValEl.textContent = p.toFixed(2);
+
+      // top-p: incluir tokens mientras el acumulado anterior sea < p
+      var acumBefore = 0;
+      var passP = [];
+      for (var i = 0; i < tokens.length; i++) {
+        if (acumBefore >= p) { passP.push(false); }
+        else { passP.push(true); acumBefore += tokens[i].p; }
+      }
+
+      // Filtro combinado: top-k Y top-p (Gemini aplica ambos)
+      var passes = tokens.map(function(_, i) { return (i < k) && passP[i]; });
+
+      var alive  = passes.filter(Boolean).length;
+      var kAlive = Math.min(k, tokens.length);
+      var pAlive = passP.filter(Boolean).length;
+
+      statsEl.innerHTML = '<span style="color:var(--ok);">' + alive + '</span> / ' + tokens.length + ' tokens sobreviven';
+
+      var hint;
+      if (kAlive < pAlive) {
+        hint = '<b>top-k es el filtro restrictivo</b> (corta a ' + kAlive + ' antes de que top-p cortara a ' + pAlive + ').';
+      } else if (pAlive < kAlive) {
+        hint = '<b>top-p es el filtro restrictivo</b> (corta a ' + pAlive + ' antes de que top-k cortara a ' + kAlive + ').';
+      } else {
+        hint = 'Ambos filtros coinciden en ' + alive + ' tokens.';
+      }
+      if (alive === 1) hint += ' Con solo 1 token el muestreo es <b>determinista</b>: igual que T→0.';
+      if (alive >= 10) hint += ' Con tantos tokens, una T alta puede mover el muestreo hacia la cola larga.';
+      hintEl.innerHTML = hint;
+
+      barsEl.innerHTML = '';
+      tokens.forEach(function(t, i) {
+        var div = document.createElement('div');
+        div.className = 'pk-bar ' + (passes[i] ? 'alive' : 'dim');
+        var w = (t.p / maxP * 100).toFixed(1);
+        div.innerHTML =
+          '<div class="name">' + t.name + '</div>' +
+          '<div class="track"><div class="fill" style="width:' + w + '%;"></div></div>' +
+          '<div class="prob">' + t.p.toFixed(3) + '</div>';
+        barsEl.appendChild(div);
+      });
+    }
+
+    kEl.addEventListener('input', render);
+    pEl.addEventListener('input', render);
+    render();
+  })();
+
+  /* ============================================================
+     DEMO EN VIVO - llamadas al API REST de Gemini
+     ============================================================ */
+  (function setupDemo(){
+    var KEY_STORAGE = 'sdd_contraloria_gemini_key';
+    var keyEl    = document.getElementById('demo-key');
+    var promptEl = document.getElementById('demo-prompt');
+    var modelEl  = document.getElementById('demo-model');
+    var maxEl    = document.getElementById('demo-max');
+    var tLowEl    = document.getElementById('demo-tlow');
+    var tHighEl   = document.getElementById('demo-thigh');
+    var topPEl    = document.getElementById('demo-topp');
+    var topKEl    = document.getElementById('demo-topk');
+    var thinkEl   = document.getElementById('demo-thinking');
+    var labelLowEl  = document.getElementById('demo-label-low');
+    var labelHighEl = document.getElementById('demo-label-high');
+    var runBtn    = document.getElementById('demo-run');
+    var statusEl  = document.getElementById('demo-status');
+
+    function describeT(t) {
+      if (t <= 0.1) return 'determinista';
+      if (t <= 0.4) return 'precisión';
+      if (t <= 0.8) return 'balanceado';
+      if (t <= 1.2) return 'creativa';
+      return 'caótica (puede inventar)';
+    }
+
+    function refreshLabels() {
+      var tl = parseFloat(tLowEl.value) || 0;
+      var th = parseFloat(tHighEl.value) || 0;
+      labelLowEl.textContent  = 'temperature = ' + tl.toFixed(1) + ' · ' + describeT(tl);
+      labelHighEl.textContent = 'temperature = ' + th.toFixed(1) + ' · ' + describeT(th);
+    }
+    tLowEl.addEventListener('input',  refreshLabels);
+    tHighEl.addEventListener('input', refreshLabels);
+    refreshLabels();
+
+    // Restaurar API key guardada
+    try {
+      var saved = localStorage.getItem(KEY_STORAGE);
+      if (saved) keyEl.value = saved;
+    } catch(e) {}
+
+    function setStatus(msg, isErr) {
+      statusEl.textContent = msg;
+      statusEl.className = 'status' + (isErr ? ' err' : '');
+    }
+
+    function fillBox(slot, text) {
+      var el = document.getElementById('demo-out-' + slot);
+      if (el) el.textContent = text;
+    }
+
+    async function callGemini(apiKey, model, prompt, temperature, maxTokens, topP, topK, thinkBudget) {
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' +
+                encodeURIComponent(model) + ':generateContent?key=' +
+                encodeURIComponent(apiKey);
+      var genConfig = {
+        temperature: temperature,
+        maxOutputTokens: maxTokens,
+        topP: topP,
+        topK: topK
+      };
+      // Solo enviamos thinkingConfig si el modelo es 2.5 (lo soporta)
+      if (model.indexOf('2.5') !== -1) {
+        genConfig.thinkingConfig = { thinkingBudget: thinkBudget };
+      }
+      var body = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: genConfig
+      };
+      var resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!resp.ok) {
+        var errText = await resp.text();
+        var short = errText.length > 200 ? errText.substring(0, 200) + '...' : errText;
+        throw new Error('HTTP ' + resp.status + ': ' + short);
+      }
+      var data = await resp.json();
+      var parts = data && data.candidates && data.candidates[0] &&
+                  data.candidates[0].content && data.candidates[0].content.parts;
+      if (!parts || !parts[0] || !parts[0].text) {
+        throw new Error('Respuesta sin texto (posible bloqueo por safety filter)');
+      }
+      return parts[0].text.trim();
+    }
+
+    async function callAndFill(apiKey, model, prompt, T, slot, maxTokens, topP, topK, thinkBudget) {
+      fillBox(slot, 'Generando...');
+      try {
+        var text = await callGemini(apiKey, model, prompt, T, maxTokens, topP, topK, thinkBudget);
+        fillBox(slot, text);
+      } catch (e) {
+        fillBox(slot, '[ERROR] ' + e.message);
+      }
+    }
+
+    async function runDemo() {
+      var apiKey = keyEl.value.trim();
+      var prompt = promptEl.value.trim();
+      var model  = modelEl.value;
+      var maxTok = parseInt(maxEl.value, 10);
+      var tLow   = parseFloat(tLowEl.value);
+      var tHigh  = parseFloat(tHighEl.value);
+      var topP   = parseFloat(topPEl.value);
+      var topK   = parseInt(topKEl.value, 10);
+      var thinkB = parseInt(thinkEl.value, 10);
+
+      if (!apiKey) { setStatus('Pegue su API key primero', true); return; }
+      if (!prompt) { setStatus('El prompt no puede estar vacío', true); return; }
+      if (isNaN(tLow)  || tLow  < 0 || tLow  > 2) { setStatus('T baja debe estar entre 0 y 2', true); return; }
+      if (isNaN(tHigh) || tHigh < 0 || tHigh > 2) { setStatus('T alta debe estar entre 0 y 2', true); return; }
+      if (isNaN(topP)  || topP  < 0 || topP  > 1) { setStatus('Top-p debe estar entre 0 y 1', true); return; }
+      if (isNaN(topK)  || topK  < 1 || topK  > 100) { setStatus('Top-k debe estar entre 1 y 100', true); return; }
+
+      try { localStorage.setItem(KEY_STORAGE, apiKey); } catch(e) {}
+      refreshLabels();
+
+      runBtn.disabled = true;
+      setStatus('Disparando 6 llamadas (3 a T=' + tLow.toFixed(1) + ', 3 a T=' + tHigh.toFixed(1) +
+                ' · top-p=' + topP.toFixed(2) + ' · top-k=' + topK +
+                ' · thinking=' + (thinkB === 0 ? 'OFF' : 'auto') + ')...');
+
+      // Limpiar resultados previos
+      for (var i = 0; i < 6; i++) fillBox(i, 'Generando...');
+
+      var tasks = [];
+      for (var i = 0; i < 3; i++) tasks.push(callAndFill(apiKey, model, prompt, tLow,  i,     maxTok, topP, topK, thinkB));
+      for (var j = 0; j < 3; j++) tasks.push(callAndFill(apiKey, model, prompt, tHigh, j + 3, maxTok, topP, topK, thinkB));
+
+      await Promise.allSettled(tasks);
+      runBtn.disabled = false;
+      setStatus('Listo. Compare 3 vs 3. Si las altas se parecen mucho: suba top-p a 1.0, top-k a 100, T alta a 1.8.');
+    }
+
+    runBtn.addEventListener('click', runDemo);
+  })();
+</script>
+
+</body>
+</html>

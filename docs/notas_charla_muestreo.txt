@@ -1,0 +1,236 @@
+==========================================================
+NOTAS DE CHARLA — CÓMO UN LLM ELIGE LA PRÓXIMA PALABRA
+Temperature, Top-p, Top-k y el "sorteo"
+==========================================================
+
+Material de apoyo para la charla "Aplicando los secretos
+de los ingenieros de software para exprimir la IA".
+Juan Alejandro Herrera López.
+
+
+--- 1. QUÉ ES EL "SORTEO" ----------------------------------
+
+Un LLM no "elige" la próxima palabra; la SORTEA.
+
+Cuando el modelo va a producir el próximo token, internamente
+arma una lista de candidatos con sus probabilidades. Por
+ejemplo, para el prompt "La contratación administrativa
+requiere..." podría tener:
+
+    publicación      0.34
+    transparencia    0.21
+    cumplir          0.14
+    respetar         0.09
+    verificar        0.06
+    fundamentar      0.04
+    motivar          0.03
+    la               0.03
+    observar         0.02
+    acatar           0.015
+    respaldar        0.01
+    otros (cola larga) 0.025
+
+El "sorteo" es un muestreo PONDERADO sobre esta lista:
+
+  - Imagine una ruleta donde cada casilla mide proporcional
+    a la probabilidad. "publicación" tiene la casilla más
+    grande (34% del círculo), "respaldar" tiene casi nada
+    (1%).
+  - El modelo "tira" la ruleta y el token donde cayó es el
+    elegido.
+  - Por eso con el MISMO prompt, dos corridas pueden dar
+    palabras distintas — la ruleta no siempre cae igual.
+
+Esto se repite para CADA token (palabra o sílaba). Un párrafo
+de 100 palabras involucra cientos de "sorteos" encadenados.
+
+Para que el sorteo sea DETERMINISTA hay dos caminos:
+  (a) Forzar que solo una casilla exista (top-k=1 o T=0)
+  (b) Establecer una semilla fija (no disponible en Gemini)
+
+
+--- 2. EL PIPELINE COMPLETO PASO A PASO --------------------
+
+Para cada token nuevo, el modelo ejecuta este flujo:
+
+  1. Genera puntuaciones (logits) para ~50.000 tokens del
+     vocabulario.
+
+  2. Aplica TOP-K: descarta todo lo que no esté en los k
+     mejores. Es un filtro de CANTIDAD.
+
+  3. Aplica TOP-P: descarta los tokens cuya probabilidad
+     acumulada exceda p. Es un filtro de MASA.
+
+  4. Aplica TEMPERATURE: reescala las probabilidades de los
+     tokens que sobrevivieron. T baja → uno se queda con
+     casi toda la masa. T alta → la masa se reparte.
+
+  5. SORTEO: elige un token usando la distribución
+     resultante como pesos.
+
+  6. Vuelve al paso 1 para el siguiente token.
+
+Top-k y top-p se aplican ANTES de temperature. Por eso si
+top-p o top-k cortan a UN solo token, ninguna T cambia el
+resultado: solo hay una casilla en la ruleta.
+
+
+--- 3. TEMPERATURE EN UNA FRASE ----------------------------
+
+Es la perilla que decide qué tan "atrevido" es el modelo al
+escoger cada palabra. Baja → siempre la más probable. Alta
+→ puede agarrar opciones improbables.
+
+Fórmula (opcional para la audiencia):
+
+    p_i = softmax(z_i / T)
+
+  z_i = puntuación del token i
+  T   = temperature
+
+Si T es grande, todas las z_i divididas se vuelven parecidas
+→ distribución plana → cualquier token tiene chance.
+Si T es chica, las diferencias se exageran → el top-1 acapara
+la masa.
+
+Tabla de referencia rápida:
+
+  T = 0.0   Determinista. Siempre el más probable. Robótico.
+  T = 0.2   Precisión. Pequeñas variaciones de fraseo.
+  T = 0.7   Conversacional. Distribución natural.
+  T = 1.0   Default de muchas APIs.
+  T = 1.5+  Creativo. La cola larga aparece. Puede inventar.
+  T = 2.0   Casi caos puro.
+
+Para productos institucionales firmados: T ≈ 0.2 a 0.4.
+Para brainstorming: 0.7 a 1.0.
+
+
+--- 4. TOP-K Y TOP-P RESTRINGEN TOKENS ---------------------
+
+A diferencia de T (que escala probabilidades), top-k y top-p
+RECORTAN la lista de candidatos antes del sorteo.
+
+TOP-K · filtro por CANTIDAD
+  k=3  → solo los 3 tokens más probables sobreviven.
+  k=40 → los 40 más probables.
+  Rígido: ignora si la distribución está concentrada o
+  dispersa.
+
+TOP-P · filtro por MASA ACUMULADA
+  p=0.7  → incluye tokens hasta que su suma alcance 0.70.
+  p=0.95 → incluye más, hasta sumar 0.95.
+  Dinámico: si un solo token concentra P=0.9, solo entra
+  ese.
+
+Ejemplo con la distribución del bloque 1:
+
+  Con p=0.5:
+    publicación (0.34, acum 0.34) → incluido
+    transparencia (0.21, acum 0.55) → incluido (supera 0.5)
+    cumplir → DESCARTADO porque acum 0.55 ya superó 0.5
+  Resultado: 2 tokens sobreviven.
+
+  Con k=3:
+    publicación, transparencia, cumplir → incluidos
+    resto → DESCARTADO
+  Resultado: 3 tokens sobreviven.
+
+Gemini aplica AMBOS filtros (intersección). El más
+restrictivo gana.
+
+
+--- 5. INTERACCIÓN ENTRE LOS TRES PARÁMETROS ---------------
+
+Para REDUCIR varianza (output reproducible):
+  - Bajar T (cerca de 0.2)
+  - Bajar top-p (cerca de 0.3)
+  - Bajar top-k (cerca de 20)
+  Combinarlos refuerza el efecto.
+
+Para AUMENTAR caos (output diverso):
+  - Subir T (1.5 o más)
+  - Subir top-p (1.0)
+  - Subir top-k (100)
+  - En Gemini 2.5: además apagar el "thinking" interno
+    (thinkingBudget = 0), porque por defecto razona y
+    estabiliza salidas.
+
+Si dejás T alta pero bajás top-p a 0.3, NO vas a ver caos:
+los tokens raros ya fueron descartados antes de que T
+tuviera oportunidad de amplificarlos.
+
+
+--- 6. POR QUÉ ESTO IMPORTA PARA LA CGR --------------------
+
+1. Reproducibilidad. Un informe firmado debe poder
+   reconstruirse. Sin parámetros explícitos, dos corridas
+   distintas pueden producir conclusiones distintas — y eso
+   complica defender el producto.
+
+2. Alucinación. T alta + top-p alto = el modelo puede
+   inventar artículos, números de norma, jurisprudencia.
+   Bajar parámetros REDUCE la frecuencia, no la elimina.
+   La verificación humana sigue siendo obligatoria.
+
+3. Auditabilidad. Si su organización empieza a usar IA en
+   productos institucionales, los parámetros deberían
+   quedar REGISTRADOS junto con el prompt — son evidencia
+   de cómo se construyó el producto.
+
+4. Temperature NO elimina errores. Solo reduce la varianza
+   entre corridas. Si el prompt es malo o el modelo tiene
+   un sesgo, T=0.2 lo va a repetir consistentemente.
+
+
+--- 7. ANALOGÍAS QUE FUNCIONAN EN AUDIENCIA MIXTA ----------
+
+TEMPERATURE como tolerancia profesional:
+  T baja = "se hace exactamente como dice el procedimiento"
+  T alta = "uso criterio profesional, exploro interpretaciones"
+
+EL SORTEO como ruleta ponderada:
+  Cada palabra candidata es una casilla. Cuanto más
+  probable, más grande la casilla. El modelo tira la ruleta
+  para cada palabra del texto.
+
+TOP-K como "los 5 finalistas":
+  Antes de sortear, eliminás a los menos prometedores.
+
+TOP-P como "los que entre todos suman el 90% de la
+oportunidad":
+  Si un finalista solo concentra el 95% por sí mismo, solo
+  él compite.
+
+
+--- 8. COMBINACIONES DE EJEMPLO PARA EL DEMO ---------------
+
+Mostrar en vivo en el slide #/9 estos pares:
+
+  PRECISIÓN ABSOLUTA
+    T baja = 0.0, T alta = 0.5, top-p = 0.3, top-k = 20,
+    thinking = OFF
+  → las 6 corridas casi idénticas
+
+  CONTRASTE LIMPIO
+    T baja = 0.2, T alta = 1.0, top-p = 0.95, top-k = 40,
+    thinking = OFF
+  → diferencia visible pero coherente
+
+  CAOS REAL
+    T baja = 0.0, T alta = 1.8, top-p = 1.0, top-k = 100,
+    thinking = OFF
+  → arriba todos iguales, abajo todos distintos
+
+  CAOS APAGADO POR THINKING
+    Mismo que el anterior pero thinking = Auto
+  → arriba iguales, abajo PARECIDOS porque Gemini 2.5
+    razona y estabiliza
+  (Útil para mostrar que el modelo "tramposamente" suaviza
+   el caos cuando puede.)
+
+
+==========================================================
+FIN DE NOTAS — versión 1, 2026-05-11
+==========================================================

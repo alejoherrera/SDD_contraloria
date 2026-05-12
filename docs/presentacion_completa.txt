@@ -1,0 +1,482 @@
+==========================================================
+PRESENTACIÓN COMPLETA · TEXTO PORTABLE
+"Aplicando los secretos de los ingenieros de software
+ para exprimir la IA"
+Spec-Driven Development en labores legales y de fiscalización
+Juan Alejandro Herrera López · 2026
+==========================================================
+
+Notas:
+- Cada bloque corresponde a un slide del deck (index.html).
+- Las URLs file:///... abren el slide en el browser.
+- Los prompts marcados [PROMPT] son los que se copian a
+  gemini.google.com durante la charla.
+
+==========================================================
+
+
+--- BLOQUE 1 · APERTURA -----------------------------------
+
+[Slide #/0 · PORTADA]
+CAPACITACIÓN · USO RESPONSABLE DE IA
+Aplicando los secretos de los ingenieros de software para
+exprimir la IA.
+Spec-Driven Development en labores legales y de fiscalización.
+Juan Alejandro Herrera López.
+
+
+[Slide #/1 · AGENDA · 60 minutos]
+1. POR QUÉ. LLMs estocásticos. Demo en vivo: mismo prompt,
+   outputs distintos.
+2. METODOLOGÍA. Qué es SDD. Los 4 pasos.
+3. EJEMPLOS. Caso legal (criterio jurídico) y fiscalización
+   (informe) resueltos.
+4. BUENAS PRÁCTICAS. Confidencialidad, anonimización,
+   verificación humana.
+
+
+[Slide #/2 · PREGUNTA DETONANTE]
+¿Cómo uso bien la IA en un producto que voy a firmar?
+
+LO QUE YA PASA EN LA PRÁCTICA:
+- "Gemini, redactame el oficio."
+- Pegar, retocar, firmar. Mezclar cosas correctas con
+  alucinadas.
+- No hay registro de cómo se construyó.
+- Próxima corrida: texto distinto. No reproducible.
+
+LO QUE HACE FALTA:
+1. Entender por qué el modelo no da siempre lo mismo
+   (estocástico).
+2. Saber qué parámetros controlar (T, top-p, top-k).
+3. Dar al modelo una especificación verificable.
+4. Verificar humanamente antes de firmar. Esa parte no se
+   delega.
+
+
+--- BLOQUE 2 · TÉCNICA · POR QUÉ EL LLM NO ES BASE DE DATOS
+
+[Slide #/3 · EL LLM ES MÁQUINA DE PROBABILIDAD]
+No "sabe" cosas ni busca en una BD. Aprende una distribución
+de probabilidad sobre el siguiente token y la muestrea, token
+a token.
+- Cada token depende de los anteriores.
+- Mismo prompt, dos corridas, textos distintos. Es DISEÑO,
+  no error.
+
+Ejemplo: Prompt "El plazo de prescripción es"
+- de            0.52
+- aplicable     0.07
+- cuatrienal    0.03
+- ... cola larga
+
+
+[Slide #/4 · TEMPERATURE · EL TERMOSTATO]
+Antes de muestrear, las puntuaciones se dividen entre T:
+    p_i = softmax(z_i / T)
+
+Sin entender la fórmula:
+- T baja  -> aplasta hacia el token más probable
+- T alta  -> reparte probabilidad hacia opciones menos
+             obvias
+
+T = 0.0   Determinista, robótico.
+T = 0.2   Precisión. Variación mínima.
+T = 0.7   Conversacional.
+T = 1.0   Default de muchas APIs.
+T > 1.5   Creativo. Empieza a inventar.
+
+Para productos institucionales firmados: T ≈ 0.2 a 0.4.
+OJO: bajar T no elimina alucinaciones. Solo reduce varianza.
+
+
+[Slide #/5 · TOP-K Y TOP-P · TEORÍA]
+TOP-K filtra por CANTIDAD: conserva los k tokens más
+probables.
+TOP-P filtra por MASA ACUMULADA: conserva el conjunto mínimo
+cuya probabilidad acumulada >= p.
+
+Receta conservadora: T=0.2 · top-p=0.3 · top-k=20.
+
+
+[Slide #/6 · INTERACTIVO · TOP-K Y TOP-P]
+Sliders en pantalla. 12 tokens del prompt "La contratación
+administrativa requiere..." Los tokens se ponen verde/gris
+según valor de p y k.
+
+Cosas para mostrar:
+- p=0.5 · k=12  -> 2 tokens. Determinista.
+- p=1.0 · k=3   -> top-k restrictivo.
+- p=1.0 · k=12  -> todos. Aquí pega T.
+- p=0.05 · k=12 -> 1 solo. Determinismo.
+
+
+[Slide #/7 · EL AJUSTE TÉCNICO NO BASTA]
+Aun con T=0.2 y top-p=0.2:
+- Alucina normativa, artículos, jurisprudencia que no
+  existen.
+- Pierde foco a mitad del texto.
+- Omite elementos críticos que el redactor tenía en la
+  cabeza pero no pidió.
+
+LA PIEZA QUE FALTA: especificación explícita con criterios
+verificables. Eso es SDD.
+
+
+--- BLOQUE 3 · DEMO EN VIVO · ALEATORIEDAD DEL API ---------
+
+[Slide #/8 · DEMO INTRO]
+Mismo prompt, 6 corridas:
+- 3 a T baja (precisión)
+- 3 a T alta (creativa)
+
+Prompt: "Redacta una conclusión preliminar de 6 a 8 líneas
+para un informe de fiscalización. Hechos: la entidad no
+publicó el cartel de licitación... Incluye hallazgo,
+irregularidad, riesgo y recomendación."
+
+Se necesita una API key de aistudio.google.com (gratis).
+
+
+[Slide #/9 · DEMO CONSOLA]
+Pegar API key. Probar combinaciones de la sección 8 del
+archivo notas_charla_muestreo.txt:
+
+  PRECISIÓN ABSOLUTA
+    T=0.0/0.5, top-p=0.3, top-k=20, thinking=OFF
+  CONTRASTE LIMPIO
+    T=0.2/1.0, top-p=0.95, top-k=40, thinking=OFF
+  CAOS REAL
+    T=0.0/1.8, top-p=1.0, top-k=100, thinking=OFF
+  CAOS APAGADO POR THINKING
+    Igual que arriba pero thinking=Auto
+    (mostrar que Gemini 2.5 "tramposamente" suaviza)
+
+
+--- BLOQUE 4 · METODOLOGÍA SDD ----------------------------
+
+[Slide #/10 · DE CÓDIGO A PRODUCTOS]
+Los ingenieros, antes de programar, ESPECIFICAN.
+- Una resolución es un artefacto con requisitos.
+- Un informe de auditoría tiene entradas, lógica, salida.
+- Si no pasa visado del superior, se devuelve. Igual que un
+  cambio de código rechazado en revisión de pares.
+
+LA APUESTA: misma disciplina aplicada a productos
+institucionales que se firman.
+
+
+[Slide #/11 · QUÉ ES SDD]
+SIN SDD: "Gemini, redactame el oficio."
+- Improvisa estructura, mezcla correcto con alucinado, no se
+  puede verificar criterio por criterio, próxima corrida
+  texto distinto.
+
+CON SDD: "Antes de redactar, definí qué debe cumplir."
+- Tesis explícita, criterios verificables, borrador con
+  etiquetas [CA-XX], QA criterio por criterio.
+
+SDD no mejora la calidad mágicamente — la hace VERIFICABLE.
+
+
+[Slide #/12 · LOS 4 PASOS]
+1. TESIS · qué se afirma, qué pregunta se responde
+2. CRITERIOS DE ACEPTACIÓN · 5-8 condiciones verificables
+3. BORRADOR · texto con etiquetas [CA-XX]
+4. QA · marcar cada CA como cumplido o pendiente
+
+Pasos 1 y 2: humanos.
+Paso 3: el LLM.
+Paso 4: humano (eventualmente con apoyo del LLM).
+
+
+[Slide #/13 · PASO 1 · TESIS Y PREGUNTA]
+Sin tesis explícita, el resto se construye sobre arena.
+
+LEGAL · contestación de demanda:
+"El banco no es responsable porque la actora compartió
+voluntariamente sus credenciales, configurando culpa
+exclusiva de la víctima."
+
+FISCALIZACIÓN · informe:
+"La entidad incumplió la obligación de publicar el cartel
+de licitación en el sistema oficial, vulnerando los
+principios de transparencia y libre concurrencia."
+
+
+[Slide #/14 · PASO 2 · CRITERIOS DE ACEPTACIÓN]
+Entre 5 y 8 condiciones verificables, no opiniones.
+
+LEGAL:
+CA-01 · Se invoca expresamente la culpa exclusiva de la
+        víctima (Art. 1045 CC).
+CA-02 · Se documenta que las credenciales son personalísimas.
+CA-03 · Se ofrece prueba del cumplimiento de protocolos de
+        seguridad del banco.
+CA-04 · Se rebate la aplicación del Art. 35 Ley 7472.
+
+FISCALIZACIÓN:
+CA-01 · Se cita la norma específica que exige la publicación.
+CA-02 · Se identifica la fecha en que debió publicarse y la
+        fecha en que no se hizo.
+CA-03 · Se cuantifica el monto de la contratación afectada.
+CA-04 · Se propone una recomendación ejecutable y medible.
+
+
+[Slide #/15 · PASO 3 BORRADOR + PASO 4 QA]
+PASO 3 · El LLM redacta y ETIQUETA cada párrafo:
+  "[CA-01] La actora proporcionó voluntariamente sus
+   credenciales personales al llamante, lo que configura
+   culpa exclusiva conforme al Art. 1045 del Código Civil...
+   [CA-02] Las credenciales de banca electrónica son
+   personalísimas. El contrato de servicios..."
+
+PASO 4 · QA: por cada CA dos preguntas:
+- ¿Está presente?  sí/no
+- ¿Argumentado con norma y prueba?  sí/no/parcial
+
+Ejemplo:
+CA-01  ✓  ✓
+CA-02  ✓  parcial
+CA-03  ✓  ✓
+CA-04  ✗  —    <- pendiente, no firma todavía
+
+
+--- BLOQUE 5 · EJEMPLO PRÁCTICO COMPLETO -------------------
+
+[Slide #/16 · EJEMPLO · CONTEXTO DEMANDA]
+Sin API, sin código. Copiar y pegar en gemini.google.com.
+
+CASO (anonimizado):
+- Demandante: Parte A, titular de cuenta bancaria.
+- Demandado: Banco X.
+- Pretensión: ¢14.200.000 por estafa digital del 8 de enero
+  2026.
+
+HECHOS:
+La actora recibió llamada de supuesto "funcionario de
+seguridad" del banco. Entregó voluntariamente su token de 6
+dígitos y clave de banca en línea. Se realizaron 3
+transferencias por ¢5.8M + ¢4.9M + ¢3.5M en 7 minutos. El
+banco no activó alertas.
+
+FUNDAMENTO DEL DEMANDANTE: Art. 1048 CC (responsabilidad
+objetiva), Art. 35 Ley 7472, Acuerdo SUGEF 15-16.
+
+Somos abogados del banco. Vamos a usar SDD para preparar
+la contestación.
+
+
+[Slide #/17 · PASO 1 · PROMPT PARA SPEC]
+[PROMPT - copiar a gemini.google.com]
+
+Soy abogado del demandado. Voy a contestar una demanda
+usando metodología SDD (Spec-Driven Development).
+
+Paso 1: leé la demanda que te paso al final y devolveme UN
+ÚNICO JSON con esta estructura:
+- caso: tipo, materia, plazo procesal
+- partes: cliente, contraparte
+- resultado_esperado.opciones: 2-3 estrategias defensivas
+  con ventaja, riesgo, e investigación previa necesaria
+- restricciones_criticas: hechos que limitan las opciones
+- criterios_aceptacion: 5-8 criterios falseables
+  (CA-01..CA-08) con código, descripción, nivel
+  (Crítico/Importante/Defensa), norma_base, prueba_requerida
+- mapa_normativo: cuáles normas favorecen a cuál parte
+
+Reglas:
+- La normativa debe ser de COSTA RICA. No inventes leyes
+  argentinas, mexicanas ni de otro país.
+- Si no podés ubicar una norma específica, escribí
+  "VERIFICAR-CITA" en su lugar.
+- NO redactes la contestación todavía. NO elijas la
+  estrategia — yo decido.
+- Devolveme SOLO el JSON dentro de un bloque ```json.
+
+DEMANDA:
+"""
+[PEGAR DEMANDA — texto de kit/demanda_anonimizada.txt]
+"""
+
+[FIN PROMPT]
+
+Resultado: JSON con 2-3 opciones que USTED evalúa
+(ej: culpa exclusiva, cumplimiento debido, hecho de tercero).
+
+
+[Slide #/18 · PASO 2 · DECISIÓN HUMANA]
+Las 3 opciones típicas que devuelve Gemini para este caso:
+
+(A) CULPA EXCLUSIVA DE LA VÍCTIMA
+    Ventaja: Art. 1045 CC.
+    Riesgo: Art. 1048 podría aplicar igualmente.
+
+(B) CUMPLIMIENTO DEBIDO DEL BANCO
+    Ventaja: protocolos SUGEF.
+    Riesgo: requiere prueba de alertas funcionando.
+
+(C) HECHO DE TERCERO (estafador)
+    Ventaja: traslada responsabilidad.
+    Riesgo: el banco aún pudo prevenir.
+
+DECISIÓN: combinación (A) + (B). Tesis principal en culpa
+exclusiva, subsidiaria en cumplimiento debido.
+
+Se inyecta en el JSON, campo decision_estrategica:
+"Principal: culpa exclusiva (Art. 1045 CC). Subsidiaria:
+cumplimiento debido del banco con protocolos SUGEF 15-16."
+
+La decisión es profesional, humana, NO delegable. El LLM
+solo prepara opciones — el abogado firma.
+
+
+[Slide #/19 · PASO 3 · PROMPT DE REDACCIÓN]
+[PROMPT - mismo chat, siguiente mensaje]
+
+Ya completé el JSON con mi decision_estrategica. Aquí va:
+[pegar JSON completo con la decisión]
+
+Paso 3: redactá la contestación a la demanda siguiendo esta
+estructura:
+1. Encabezado procesal
+2. Hechos: aceptación/negación uno por uno
+3. Excepciones (forma + fondo)
+4. Fundamentación de la tesis principal Y subsidiaria
+5. Prueba ofrecida
+6. Pretensión
+
+REGLAS:
+- Cada párrafo argumentativo debe terminar con la etiqueta
+  [CA-XX] del criterio al que responde.
+- Si no podés cumplir un CA con la información dada,
+  marcarlo [CA-XX: PENDIENTE - falta evidencia X].
+- No inventes jurisprudencia ni números de voto. Si
+  necesitás una cita, escribí [CITA-PENDIENTE: tipo de
+  resolución].
+- Tono jurídico costarricense, no formal en exceso.
+
+[FIN PROMPT]
+
+Gemini devuelve la contestación con etiquetas. Las
+etiquetas dan TRAZABILIDAD: ves qué párrafo responde a qué
+CA.
+
+
+[Slide #/20 · PASO 4 · QA]
+[PROMPT - último mensaje]
+
+Paso 4: revisá tu propio borrador. Para cada CA del JSON
+original, devolveme una tabla con:
+| CA | descripción | presente | argumentado | norma_citada |
+| prueba_ofrecida |
+Marcá ✓, ✗, o "parcial". Identificá qué CA está incompleto.
+
+[FIN PROMPT]
+
+Ejemplo de reporte que devuelve:
+CA-01  Culpa exclusiva víctima        ✓ ✓ ✓
+CA-02  Credenciales personalísimas    ✓ parcial ✓
+CA-03  Cumplimiento protocolos SUGEF  ✓ ✓ ✓
+CA-04  Rebate Art. 35 Ley 7472        ✗ — —    <- PENDIENTE
+CA-05  Excepción falta de causa        ✓ ✓ ✓
+
+CA-04 ausente -> todavía NO firmable. Volver al paso 3:
+"agregame un párrafo que rebata específicamente la
+aplicación del Art. 35 de la Ley 7472".
+
+Esta iteración es la disciplina. Sin SDD, leés el borrador
+completo. Con SDD, leés una tabla de 5 filas.
+
+
+--- BLOQUE 6 · BUENAS PRÁCTICAS ----------------------------
+
+[Slide #/21 · CONFIDENCIALIDAD]
+NO SUBA A UN LLM EXTERNO:
+- Nombres reales de funcionarios bajo investigación.
+- Cédulas, números de cuenta, montos identificables.
+- Expedientes activos con datos sensibles.
+- Información clasificada o restringida.
+
+ANONIMICE ANTES:
+- Nombres -> "Sujeto A", "Entidad X".
+- Cifras exactas -> rangos.
+- Expedientes -> códigos genéricos.
+- Quite metadatos del documento.
+
+REGLA SIMPLE: si un dato no puede salir por correo de su
+organización, tampoco debería ir a un LLM externo sin
+anonimizar.
+
+
+[Slide #/22 · AUDITABILIDAD]
+Si firma un producto construido con apoyo de IA, debe poder
+reconstruir CÓMO se construyó.
+
+CARPETA JUNTO AL EXPEDIENTE:
+01_prompt.txt
+02_parametros.txt
+03_respuesta_cruda.txt
+04_version_final.docx
+05_diferencias.txt
+
+5 archivos. 2 minutos. Defensa absoluta si lo cuestionan.
+
+
+[Slide #/23 · VERIFICACIÓN HUMANA]
+EL LLM NUNCA FIRMA.
+- Revisar manualmente cada cita normativa.
+- Verificar números de artículo y referencias.
+- Releer el documento completo con foco en alucinación.
+- Confrontar conclusión con evidencia.
+
+MODOS TÍPICOS DE FALLA:
+- Citas inventadas (Art. 1052 bis CC — no existe).
+- Jurisprudencia falsa (Voto 2024-15487 — no existe).
+- Sesgo del modelo que no coincide con su criterio.
+- Normativa derogada citada como vigente.
+- Argumentación circular.
+
+
+--- BLOQUE 7 · CIERRE -------------------------------------
+
+[Slide #/24 · CIERRE]
+LO QUE SE LLEVA:
+- Metodología transversal: resoluciones, criterios,
+  informes, oficios.
+- Postura clara frente a la IA: úsela, pero firme usted.
+- Saber qué parámetros tocar para reducir varianza.
+- Idea concreta de cómo especificar antes de redactar.
+
+LO NO NEGOCIABLE:
+- Confidencialidad: anonimizar antes de subir a un LLM
+  externo.
+- Trazabilidad: registrar prompt, parámetros, respuesta
+  cruda, diferencias.
+- Verificación humana: el LLM nunca firma.
+- Cita normativa: revisar manualmente — el modelo las
+  inventa.
+
+La IA no garantiza calidad. SDD garantiza TRAZABILIDAD y
+AUDITABILIDAD. La calidad sigue saliendo del criterio
+profesional.
+
+
+[Slide #/25 · RECURSOS Y LINKS]
+SDD APLICADO A DERECHO:
+- App web (no requiere instalar):
+  github.com/alejoherrera/SDD_LEGAL_app
+- CLI/GUI en Python (con Gemini):
+  github.com/alejoherrera/SDD_legal
+
+MATERIAL DE ESTA CHARLA:
+- Repo:
+  github.com/alejoherrera/SDD_contraloria
+
+CONTACTO:
+- Juan Alejandro Herrera López
+
+
+==========================================================
+FIN DE LA PRESENTACIÓN
+==========================================================
