@@ -9,6 +9,23 @@ Deck de capacitación de 60 minutos sobre **uso responsable de IA generativa** e
 
 ---
 
+## Temas de la charla · palabras clave
+
+Esta es la charla sobre **determinismo y temperatura en modelos de lenguaje** (además de SDD).
+Si llegaste buscando alguno de estos términos, es aquí:
+
+`determinismo` · `no determinismo` · `LLM estocástico` · `aleatoriedad` · `varianza de salidas`
+`temperatura` · `temperature` · `T=0` · `top-p` · `nucleus sampling` · `top-k` · `muestreo`
+`thinking budget` · `reproducibilidad` · `mismo prompt, respuestas distintas`
+`Spec-Driven Development` · `SDD` · `criterios de aceptación` · `trazabilidad` · `auditabilidad`
+`Gemini API` · `gemini-2.5-flash` · `gemini-2.5-pro` · `uso responsable de IA` · `CGR` · `Contraloría`
+
+Los slides que tratan determinismo y muestreo son el **#/4 al #/10** (ver el mapa de la
+presentación abajo), y el guion completo está en `docs/presentacion_completa.txt`
+(bloques 2 y 3) con la chuleta técnica en `docs/notas_charla_muestreo.txt`.
+
+---
+
 ## Qué es esto
 
 Un deck `reveal.js` autocontenido (un único `index.html`) que enseña:
